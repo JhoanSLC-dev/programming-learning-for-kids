@@ -4,6 +4,7 @@ import { Download, Upload } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { createBackup, parseBackup, type Backup } from '@/core/storage/backup'
+import { downloadJson } from '@/app/download'
 import { usePreferencesStore } from '@/stores/preferences'
 import { useProgressStore } from '@/stores/progress'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -24,12 +25,7 @@ const fileInput = ref<HTMLInputElement>()
 
 function exportBackup(): void {
   const backup = createBackup({ preferences: prefs.prefs, progress: progress.state, workspace: ws.state, project: project.state })
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `taller-respaldo-${new Date().toISOString().slice(0, 10)}.json`
-  a.click()
-  URL.revokeObjectURL(a.href)
+  downloadJson(backup, `taller-respaldo-${new Date().toISOString().slice(0, 10)}.json`)
   message.value = { tone: 'success', text: 'Respaldo descargado.' }
 }
 

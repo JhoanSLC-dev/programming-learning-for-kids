@@ -3,7 +3,8 @@ import { ref } from 'vue'
 import type { Lesson } from '@/core/curriculum/schema'
 import { StudentProgressSchema, emptyProgress, type LessonProgress, type StudentProgress } from '@/core/curriculum/state-schema'
 import { usePreferencesStore } from './preferences'
-import { loadValidated, persist } from './persistence'
+import { loadValidated, onRemoteChange, persist } from './persistence'
+import { mergeProgress, rescueLesson } from '@/core/curriculum/progress-merge'
 import { migrateProgressIds } from '@/core/curriculum/lesson-ids'
 
 export interface RunEvents {
@@ -26,10 +27,17 @@ export const useProgressStore = defineStore('progress', () => {
   const state = ref<StudentProgress>(emptyProgress())
   persist(state, 'progress')
 
+  const load = (): Promise<StudentProgress | null> =>
+    loadValidated('progress', StudentProgressSchema, emptyProgress(), (field, entry) => (field === 'lessons' ? rescueLesson(entry) : undefined))
   async function hydrate(): Promise<void> {
-    const stored = await loadValidated('progress', StudentProgressSchema)
+    const stored = await load()
     state.value = stored ? migrateProgressIds(stored) : emptyProgress()
   }
+  // Otra pestaña avanzó: con cambios propios sin guardar, se unen los dos avances.
+  onRemoteChange('progress', async (hasLocalChanges) => {
+    const remote = await load()
+    if (remote) state.value = hasLocalChanges ? mergeProgress(state.value, remote) : remote
+  })
 
   /** Lectura sin efectos (segura dentro de computed). */
   function view(lesson: Lesson): LessonProgress {

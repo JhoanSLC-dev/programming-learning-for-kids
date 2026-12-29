@@ -13,7 +13,7 @@ import { useProjectStore, type ProjectFile } from './project'
 import { AUTO_HINT_AFTER, translateError, type HumanError } from '@/core/errors/translate'
 import { usePreferencesStore } from './preferences'
 import { useProgressStore, type RunEvents } from './progress'
-import { loadValidated, persist } from './persistence'
+import { loadValidated, onRemoteChange, persist } from './persistence'
 import { migrateWorkspaceIds } from '@/core/curriculum/lesson-ids'
 
 const LEVELS: ScaffoldingLevel[] = ['completar', 'modificar', 'construir']
@@ -77,10 +77,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   /** Si la ejecución se bloqueó en Leer durante Ejecutar, al responder sigue sola. */
   let resumeAfterInput = false
 
+  const load = (): Promise<WorkspaceState | null> => loadValidated('workspace', WorkspaceStateSchema, emptyWorkspace())
   async function hydrate(): Promise<void> {
-    const stored = await loadValidated('workspace', WorkspaceStateSchema)
+    const stored = await load()
     state.value = stored ? migrateWorkspaceIds(stored) : emptyWorkspace()
   }
+  onRemoteChange('workspace', async (hasLocalChanges) => {
+    const remote = hasLocalChanges ? null : await load()
+    if (remote) state.value = remote
+  })
 
   const draft = computed(() => (lesson.value ? state.value.drafts[lesson.value.id] : undefined))
   const availableLevels = computed(() => LEVELS.filter((l) => lesson.value?.scaffolding.starters[l] !== undefined))

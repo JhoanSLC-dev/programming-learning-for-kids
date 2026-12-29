@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Code2, Sparkles, Target } from 'lucide-vue
 import ConceptGuide from './ConceptGuide.vue'
 import SqlGrid from './SqlGrid.vue'
 import type { Lesson } from '@/core/curriculum/schema'
+import { predictOptions } from '@/core/curriculum/predict'
 import type { SqlTable } from '@/core/engines/sql'
 
 /**
@@ -26,6 +27,7 @@ const emit = defineEmits<{ guideDone: []; predict: [optionId: string]; bypass: [
 type Tab = 'guia' | 'reto'
 const cards = computed(() => props.lesson.conceptCards ?? [])
 const predict = computed(() => props.lesson.primm?.predict ?? null)
+const options = computed(() => predictOptions(props.lesson))
 const tab = ref<Tab>(props.guidePending && cards.value.length ? 'guia' : 'reto')
 const choice = ref<string | null>(null)
 watch(
@@ -42,7 +44,7 @@ function guideFinished(): void {
   if (predict.value) tab.value = 'reto'
 }
 function onOptionKey(e: KeyboardEvent, i: number): void {
-  const opts = predict.value?.options ?? []
+  const opts = options.value
   const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
   if (!step || !opts.length) return
   e.preventDefault()
@@ -104,7 +106,7 @@ function onOptionKey(e: KeyboardEvent, i: number): void {
           <legend class="mb-3 text-xl font-extrabold">{{ predict.question }}</legend>
           <div role="radiogroup" :aria-label="predict.question" class="grid gap-3 sm:grid-cols-2">
             <button
-              v-for="(o, i) in predict.options"
+              v-for="(o, i) in options"
               :key="o.id"
               type="button"
               role="radio"

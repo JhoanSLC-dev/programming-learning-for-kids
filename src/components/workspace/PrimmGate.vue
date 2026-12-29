@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { CircleCheck, Eye, Hammer, PartyPopper, PencilLine, Play, Search, Sparkles } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import type { Lesson, PrimmConfig } from '@/core/curriculum/schema'
+import { predictOptions } from '@/core/curriculum/predict'
 import type { LessonProgress } from '@/core/curriculum/state-schema'
 
 /** Guía de los 4 pasos (PRIMM por dentro): 1. Adivina → 2. Pruébalo → 3. Cámbialo → 4. Tu turno. */
 const props = defineProps<{ lesson: Lesson & { primm: PrimmConfig }; progress: LessonProgress }>()
 const emit = defineEmits<{ predict: [optionId: string]; skip: []; investigated: [] }>()
 const choice = ref<string | null>(null)
+const options = computed(() => predictOptions(props.lesson))
 
 const met = (ids: string[]): boolean => ids.every((id) => props.progress.criteriaMet.includes(id))
 const guessedRight = (): boolean => props.progress.primm.predictionId === props.lesson.primm.predict.answerId
@@ -23,7 +25,7 @@ const optionLabel = (id: string | null): string => props.lesson.primm.predict.op
       <fieldset>
         <legend class="mb-2 text-lg font-bold">{{ lesson.primm.predict.question }}</legend>
         <label
-          v-for="o in lesson.primm.predict.options"
+          v-for="o in options"
           :key="o.id"
           class="mb-2 flex cursor-pointer items-center gap-2 rounded-xl border-2 border-border bg-surface px-3 py-2.5 transition has-[:checked]:border-stage has-[:focus-visible]:outline-2 hover:border-stage/60"
         >

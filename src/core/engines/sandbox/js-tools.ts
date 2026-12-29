@@ -3,7 +3,7 @@ import type { EngineError } from '../types'
 /**
  * Herramientas estáticas para el app.js del alumno (TS puro, nunca ejecuta código):
  * - topLevelNames: variables de primer nivel que el Visualizador de memoria vigila.
- * - protectLoops: guarda anti-bucle infinito dentro de cada ciclo con llaves.
+ * - protectLoops: guarda anti-bucle infinito en la condición de cada ciclo.
  * - classifyJsError: error del navegador → código del Traductor Humano.
  */
 
@@ -58,38 +58,40 @@ export function topLevelNames(js: string): string[] {
   return [...names].slice(0, 12)
 }
 
+/** Guarda como expresión: cuenta una vuelta y lanza el error si se pasó del límite. */
+const LOOP_GUARD = `(++__tcLoops>${LOOP_LIMIT}&&(function(){throw new Error('${LOOP_MARKER}')})())`
+
 /**
- * Inserta un contador al inicio de cada `for (…) {`, `while (…) {` y `do {`.
- * No cambia los números de línea (la guarda va en la misma línea que la llave).
- * Los ciclos sin llaves quedan sin guarda.
+ * Cuenta las vueltas de cada ciclo dentro de su condición: `while (guarda,cond)` y
+ * `for (a; guarda,cond; b)`. Así protege igual con llaves, sin llaves y en `do … while`.
+ * No cambia los números de línea. `for…of` y `for…in` terminan solos y quedan igual.
  */
 export function protectLoops(js: string): string {
-  const inserts: number[] = []
+  const inserts: { at: number; text: string }[] = []
   scan(js, (i) => {
     if (i > 0 && /[\w$.]/.test(js[i - 1]!)) return
-    const head = /^(for|while)\s*\(/.exec(js.slice(i, i + 8))
-    const isDo = /^do\s*\{/.test(js.slice(i, i + 6))
-    if (!head && !isDo) return
-    let j = i + (head ? head[0].length : 2)
-    if (head) {
-      // busca el paréntesis que cierra (saltando textos simples)
-      let depth = 1
-      while (j < js.length && depth > 0) {
-        const ch = js[j]!
-        if (ch === '"' || ch === "'" || ch === '`') {
-          let k = j + 1
-          while (k < js.length && js[k] !== ch) k += js[k] === '\\' ? 2 : 1
-          j = k
-        } else if (ch === '(') depth++
-        else if (ch === ')') depth--
-        j++
-      }
+    const head = /^(for|while)\s*\(/.exec(js.slice(i, i + 12))
+    if (!head) return
+    const open = i + head[0].length
+    if (head[1] === 'while') {
+      inserts.push({ at: open, text: `${LOOP_GUARD},` })
+      return
     }
-    while (j < js.length && /[ \t]/.test(js[j]!)) j++
-    if (js[j] === '{') inserts.push(j + 1)
+    // for clásico: la condición está entre el primer y el segundo ; de su paréntesis.
+    const semis: number[] = []
+    let end = -1
+    scan(js.slice(open), (k, depth) => {
+      if (end >= 0) return
+      if (depth === 0 && js[open + k] === ';') semis.push(open + k)
+      if (depth === 0 && js[open + k] === ')') end = open + k
+    })
+    if (end < 0 || semis.length < 2 || semis[1]! > end) return
+    const empty = js.slice(semis[0]! + 1, semis[1]).trim() === ''
+    inserts.push({ at: semis[0]! + 1, text: empty ? `${LOOP_GUARD},true` : `${LOOP_GUARD},` })
   })
+  inserts.sort((a, b) => b.at - a.at)
   let out = js
-  for (const at of inserts.reverse()) out = `${out.slice(0, at)}if(++__tcLoops>${LOOP_LIMIT})throw new Error('${LOOP_MARKER}');${out.slice(at)}`
+  for (const { at, text } of inserts) out = `${out.slice(0, at)}${text}${out.slice(at)}`
   return inserts.length ? `var __tcLoops=0;${out}` : out
 }
 

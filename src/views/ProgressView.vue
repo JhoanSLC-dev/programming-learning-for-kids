@@ -6,6 +6,7 @@ import StageIcon from '@/components/ui/StageIcon.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import { STAGES } from '@/data/stages'
 import { isLessonDone, isLessonUnlocked, stageMastery } from '@/core/curriculum/mastery'
+import { download } from '@/app/download'
 import { useProgressStore } from '@/stores/progress'
 import { usePreferencesStore } from '@/stores/preferences'
 import { useProjectStore } from '@/stores/project'
@@ -30,12 +31,7 @@ function downloadProject(): void {
     baseHtml: fillTemplate(PROJECT_BASE_HTML, project.state),
     dbSetup: fullstackBoss.http!.db!,
   })
-  const blob = new Blob([makeZip(entries)], { type: 'application/zip' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `${slugify(project.state.name)}.zip`
-  a.click()
-  URL.revokeObjectURL(a.href)
+  download(makeZip(entries), `${slugify(project.state.name)}.zip`, 'application/zip')
   downloaded.value = true
 }
 </script>

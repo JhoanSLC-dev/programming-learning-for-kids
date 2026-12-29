@@ -2,14 +2,19 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { findTheme, type ColorMode } from '@/app/themes'
 import { PreferencesSchema, defaultPreferences, takeLegacyPreferences, type Preferences } from '@/core/storage/preferences'
-import { loadValidated, persist } from './persistence'
+import { loadValidated, onRemoteChange, persist } from './persistence'
 
 export const usePreferencesStore = defineStore('preferences', () => {
   const prefs = ref<Preferences>(defaultPreferences())
   persist(prefs, 'preferences')
 
+  const load = (): Promise<Preferences | null> => loadValidated('preferences', PreferencesSchema, defaultPreferences())
+  onRemoteChange('preferences', async (hasLocalChanges) => {
+    const remote = hasLocalChanges ? null : await load()
+    if (remote) prefs.value = remote
+  })
   async function hydrate(): Promise<void> {
-    const stored = await loadValidated('preferences', PreferencesSchema)
+    const stored = await load()
     const legacy = stored ? null : takeLegacyPreferences(localStorage)
     prefs.value = stored ?? legacy ?? defaultPreferences()
   }

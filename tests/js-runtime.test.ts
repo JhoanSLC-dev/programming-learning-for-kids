@@ -68,6 +68,26 @@ describe('runtime de JavaScript (dentro del documento del alumno)', () => {
     p.close()
   })
 
+  it.each([
+    ['while sin llaves', 'let i = 0\nwhile (i < 10) i = 0'],
+    ['for sin llaves', 'for (let i = 0; i < 10; i) i = 0'],
+    ['for sin condición', 'for (;;) { }'],
+    ['do … while', 'let i = 0\ndo i = 0; while (i < 10)'],
+  ])('%s: también se detiene', async (_, code) => {
+    const p = await jsPage(page(''), { js: code, storage: {}, watch: [] })
+    const [e] = p.run().errors
+    expect(classifyJsError(e!.name, e!.message, e!.line).code).toBe('js-bucle-infinito')
+    p.close()
+  })
+
+  it('la guarda no cambia lo que hacen los ciclos normales', async () => {
+    const js = 'let s = []\nfor (let i = 0; i < 3; i++) s.push("a;" + i)\nfor (const x of [7]) s.push(x)\nlet n = 2\nwhile (n) n--\ndo { n++ } while (n < 4)\ns.push(n)'
+    const p = await jsPage(page(''), { js, storage: {}, watch: ['s'] })
+    expect(p.run().errors).toEqual([])
+    expect(p.run().state.s).toEqual(['a;0', 'a;1', 'a;2', 7, 4])
+    p.close()
+  })
+
   it('los escenarios juegan clics y recargas conservando el localStorage', async () => {
     const js = 'let n = Number(localStorage.getItem("n") || 0)\ndocument.querySelector("#v").textContent = n\ndocument.querySelector("#b").addEventListener("click", () => { n++; localStorage.setItem("n", n) })'
     const html = page('<button id="b">+</button><p id="v"></p>')

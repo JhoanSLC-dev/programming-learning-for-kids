@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { SpiralProjectStateSchema, defaultProject, type SpiralProjectState } from '@/core/curriculum/state-schema'
-import { loadValidated, persist } from './persistence'
+import { loadValidated, onRemoteChange, persist } from './persistence'
 
 export type ProjectFile = 'index.html' | 'styles.css' | 'app.js' | 'server.js'
 
@@ -14,9 +14,14 @@ export const useProjectStore = defineStore('project', () => {
   persist(state, 'project')
   const chosen = computed(() => state.value.updatedAt !== null)
 
+  const load = (): Promise<SpiralProjectState | null> => loadValidated('project', SpiralProjectStateSchema, defaultProject())
   async function hydrate(): Promise<void> {
-    state.value = (await loadValidated('project', SpiralProjectStateSchema)) ?? defaultProject()
+    state.value = (await load()) ?? defaultProject()
   }
+  onRemoteChange('project', async (hasLocalChanges) => {
+    const remote = hasLocalChanges ? null : await load()
+    if (remote) state.value = remote
+  })
   function choose(template: SpiralProjectState['template'], name: string): void {
     state.value.template = template
     state.value.name = name.trim().slice(0, 60) || defaultProject().name
