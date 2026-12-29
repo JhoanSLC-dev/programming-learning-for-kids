@@ -447,6 +447,7 @@ export const LessonSchema = z
     }
   })
 export type Lesson = z.infer<typeof LessonSchema>
+export type LessonKind = Lesson['kind']
 
 export const SkillSchema = z.object({ id: Id, label: z.string().min(1).max(40) })
 export type Skill = z.infer<typeof SkillSchema>

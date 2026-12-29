@@ -1,0 +1,1969 @@
+[
+ {
+  "id": "stage-1",
+  "order": 1,
+  "tech": "PSeInt",
+  "title": "Piensa como máquina",
+  "summary": "Ordena ideas paso a paso con pseudocódigo en español: variables, decisiones y repeticiones.",
+  "why": "Antes de escribir código real, aprendes a darle instrucciones claras a una computadora.",
+  "skills": [
+   {
+    "id": "secuencia",
+    "label": "Secuencia"
+   },
+   {
+    "id": "salida",
+    "label": "Mostrar mensajes"
+   },
+   {
+    "id": "variables",
+    "label": "Variables"
+   },
+   {
+    "id": "entrada",
+    "label": "Pedir datos"
+   },
+   {
+    "id": "operaciones",
+    "label": "Operaciones"
+   },
+   {
+    "id": "condicionales",
+    "label": "Condicionales"
+   },
+   {
+    "id": "ciclos",
+    "label": "Ciclos"
+   },
+   {
+    "id": "subprocesos",
+    "label": "Subprocesos"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "Brain",
+  "theme": "pseint",
+  "modules": [
+   {
+    "id": "primeras-palabras",
+    "title": "Primeras palabras",
+    "blurb": "Mostrar mensajes con Escribir: en orden y uniendo frases.",
+    "art": "palabras",
+    "lessonIds": [
+     "p1-hola",
+     "p1-lineas",
+     "p1-comas",
+     "p1-debug-saludo",
+     "p1-extra-cartel"
+    ]
+   },
+   {
+    "id": "cajas-de-memoria",
+    "title": "Cajas de memoria",
+    "blurb": "Guardar textos y números, hacer cuentas y, al final, preguntar con Leer.",
+    "art": "cajas",
+    "lessonIds": [
+     "p1-cajas",
+     "p1-comillas",
+     "p1-numeros",
+     "p1-unir",
+     "p1-cuentas",
+     "p1-leer",
+     "p1-calculadora",
+     "p1-debug-cajas",
+     "p1-extra-recibo"
+    ]
+   },
+   {
+    "id": "tomar-decisiones",
+    "title": "Tomar decisiones",
+    "blurb": "Comparar, elegir caminos con Si y SiNo, y unir preguntas con Y, O y NO.",
+    "art": "decisiones",
+    "lessonIds": [
+     "p1-comparar",
+     "p1-par-impar",
+     "p1-sino",
+     "p1-premio",
+     "p1-logicos",
+     "p1-o-no",
+     "p1-debug-condicion",
+     "p1-extra-adivina"
+    ]
+   },
+   {
+    "id": "repetir-acciones",
+    "title": "Repetir acciones",
+    "blurb": "Ciclos con Mientras y Para: contar, sumar y mover al robot.",
+    "art": "repetir",
+    "lessonIds": [
+     "p1-mientras",
+     "p1-acumular",
+     "p1-debug-bucle",
+     "p1-para",
+     "p1-robot",
+     "p1-tablas"
+    ]
+   },
+   {
+    "id": "mini-maquinas",
+    "title": "Tus propias mini-máquinas",
+    "blurb": "SubProcesos y funciones con nombre, y el Jefe de etapa.",
+    "art": "maquinas",
+    "lessonIds": [
+     "p1-subproceso",
+     "p1-funciones",
+     "p1-extra-area",
+     "p1-jefe-catalogo"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "p1-hola",
+    "title": "Tu primer mensaje",
+    "kind": "concept",
+    "skills": [
+     "secuencia",
+     "salida"
+    ]
+   },
+   {
+    "id": "p1-lineas",
+    "title": "Varias líneas en orden",
+    "kind": "concept",
+    "skills": [
+     "secuencia",
+     "salida"
+    ]
+   },
+   {
+    "id": "p1-comas",
+    "title": "Unir frases con comas",
+    "kind": "concept",
+    "skills": [
+     "salida"
+    ]
+   },
+   {
+    "id": "p1-debug-saludo",
+    "title": "Misión: el saludo roto",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "salida"
+    ]
+   },
+   {
+    "id": "p1-extra-cartel",
+    "title": "Práctica extra: tu cartel",
+    "kind": "extra",
+    "skills": [
+     "salida",
+     "secuencia"
+    ]
+   },
+   {
+    "id": "p1-cajas",
+    "title": "Tu primera caja de texto",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-comillas",
+    "title": "El misterio de las comillas",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-numeros",
+    "title": "Cajas de números",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-unir",
+    "title": "Juntar texto y cajas",
+    "kind": "practice",
+    "skills": [
+     "salida",
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-cuentas",
+    "title": "Cuentas básicas",
+    "kind": "concept",
+    "skills": [
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-leer",
+    "title": "Leer: pregúntale al usuario",
+    "kind": "concept",
+    "skills": [
+     "entrada",
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-calculadora",
+    "title": "Leer números y calcular",
+    "kind": "practice",
+    "skills": [
+     "operaciones",
+     "entrada"
+    ]
+   },
+   {
+    "id": "p1-debug-cajas",
+    "title": "Misión: cajas confundidas",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-extra-recibo",
+    "title": "Práctica extra: el recibo",
+    "kind": "extra",
+    "skills": [
+     "entrada",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-comparar",
+    "title": "Comparar valores",
+    "kind": "concept",
+    "skills": [
+     "condicionales",
+     "variables"
+    ]
+   },
+   {
+    "id": "p1-par-impar",
+    "title": "Decisión simple con Si",
+    "kind": "concept",
+    "skills": [
+     "condicionales",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-sino",
+    "title": "Dos caminos: SiNo",
+    "kind": "practice",
+    "skills": [
+     "condicionales"
+    ]
+   },
+   {
+    "id": "p1-premio",
+    "title": "Práctica: decide el premio",
+    "kind": "practice",
+    "skills": [
+     "condicionales",
+     "entrada"
+    ]
+   },
+   {
+    "id": "p1-logicos",
+    "title": "Dos condiciones con Y",
+    "kind": "practice",
+    "skills": [
+     "condicionales",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-o-no",
+    "title": "Alternativas con O y negar con NO",
+    "kind": "practice",
+    "skills": [
+     "condicionales"
+    ]
+   },
+   {
+    "id": "p1-debug-condicion",
+    "title": "Misión: el termómetro al revés",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "condicionales"
+    ]
+   },
+   {
+    "id": "p1-extra-adivina",
+    "title": "Práctica extra: adivina el número",
+    "kind": "extra",
+    "skills": [
+     "condicionales",
+     "entrada"
+    ]
+   },
+   {
+    "id": "p1-mientras",
+    "title": "Repetir con Mientras",
+    "kind": "concept",
+    "skills": [
+     "ciclos"
+    ]
+   },
+   {
+    "id": "p1-acumular",
+    "title": "Acumular y sumar con Mientras",
+    "kind": "concept",
+    "skills": [
+     "ciclos",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-debug-bucle",
+    "title": "Misión: la alcancía sin fin",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "ciclos"
+    ]
+   },
+   {
+    "id": "p1-para",
+    "title": "Contar fácil con Para",
+    "kind": "concept",
+    "skills": [
+     "ciclos"
+    ]
+   },
+   {
+    "id": "p1-robot",
+    "title": "Práctica: robot explorador",
+    "kind": "practice",
+    "skills": [
+     "ciclos",
+     "secuencia"
+    ]
+   },
+   {
+    "id": "p1-tablas",
+    "title": "Práctica extra: tablas",
+    "kind": "extra",
+    "skills": [
+     "ciclos",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-subproceso",
+    "title": "SubProcesos: tus propias instrucciones",
+    "kind": "concept",
+    "skills": [
+     "subprocesos"
+    ]
+   },
+   {
+    "id": "p1-funciones",
+    "title": "Funciones que devuelven",
+    "kind": "practice",
+    "skills": [
+     "subprocesos",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-extra-area",
+    "title": "Práctica extra: máquina de áreas",
+    "kind": "extra",
+    "skills": [
+     "subprocesos",
+     "operaciones"
+    ]
+   },
+   {
+    "id": "p1-jefe-catalogo",
+    "title": "Jefe: Puntaje de tu catálogo",
+    "kind": "boss",
+    "skills": [
+     "entrada",
+     "ciclos",
+     "condicionales",
+     "operaciones"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stage-2",
+  "order": 2,
+  "tech": "HTML",
+  "title": "Construye la estructura",
+  "summary": "Arma el esqueleto de tu proyecto: títulos, listas, imágenes y formularios.",
+  "why": "Tu lógica vivía en una consola. Ahora le das una página que cualquiera puede abrir.",
+  "skills": [
+   {
+    "id": "etiquetas",
+    "label": "Etiquetas"
+   },
+   {
+    "id": "anidacion",
+    "label": "Anidación"
+   },
+   {
+    "id": "semantica",
+    "label": "Semántica"
+   },
+   {
+    "id": "formularios",
+    "label": "Formularios"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "LayoutTemplate",
+  "theme": "html",
+  "modules": [
+   {
+    "id": "textos-y-listas",
+    "title": "Textos y listas",
+    "blurb": "Títulos, párrafos, palabras destacadas y listas.",
+    "art": "texto",
+    "lessonIds": [
+     "h-encabezados",
+     "h-texto",
+     "h-listas",
+     "h-debug-texto",
+     "h-extra-receta"
+    ]
+   },
+   {
+    "id": "enlaces-e-imagenes",
+    "title": "Enlaces e imágenes",
+    "blurb": "Llevar a otras páginas y mostrar imágenes bien descritas.",
+    "art": "enlaces",
+    "lessonIds": [
+     "h-enlaces",
+     "h-imagenes",
+     "h-proyecto-portada",
+     "h-extra-galeria"
+    ]
+   },
+   {
+    "id": "cajas-y-significado",
+    "title": "Cajas y significado",
+    "blurb": "Etiquetas dentro de etiquetas y partes con nombre.",
+    "art": "arbol",
+    "lessonIds": [
+     "h-anidacion",
+     "h-semantica",
+     "h-debug-receta",
+     "h-proyecto-secciones",
+     "h-extra-ficha"
+    ]
+   },
+   {
+    "id": "formularios",
+    "title": "Formularios",
+    "blurb": "Campos, botones y controles para recibir datos.",
+    "art": "formulario",
+    "lessonIds": [
+     "h-form-campos",
+     "h-form-botones",
+     "h-debug-formulario",
+     "h-extra-encuesta",
+     "h-jefe-proyecto"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "h-encabezados",
+    "title": "Títulos y párrafos",
+    "kind": "concept",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-texto",
+    "title": "Texto con énfasis",
+    "kind": "practice",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-listas",
+    "title": "Listas",
+    "kind": "practice",
+    "skills": [
+     "etiquetas",
+     "anidacion"
+    ]
+   },
+   {
+    "id": "h-debug-texto",
+    "title": "Misión: texto desordenado",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-extra-receta",
+    "title": "Práctica extra: tu receta",
+    "kind": "extra",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-enlaces",
+    "title": "Enlaces (<a>)",
+    "kind": "concept",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-imagenes",
+    "title": "Imágenes (<img> y alt)",
+    "kind": "concept",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-proyecto-portada",
+    "title": "Tu proyecto: la portada",
+    "kind": "practice",
+    "skills": [
+     "etiquetas"
+    ],
+    "project": true
+   },
+   {
+    "id": "h-extra-galeria",
+    "title": "Práctica extra: mini galería",
+    "kind": "extra",
+    "skills": [
+     "etiquetas"
+    ]
+   },
+   {
+    "id": "h-anidacion",
+    "title": "Cajas dentro de cajas",
+    "kind": "concept",
+    "skills": [
+     "anidacion"
+    ]
+   },
+   {
+    "id": "h-semantica",
+    "title": "Etiquetas con significado",
+    "kind": "concept",
+    "skills": [
+     "semantica"
+    ]
+   },
+   {
+    "id": "h-debug-receta",
+    "title": "Misión: la receta rota",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "anidacion"
+    ]
+   },
+   {
+    "id": "h-proyecto-secciones",
+    "title": "Tu proyecto: secciones",
+    "kind": "practice",
+    "skills": [
+     "semantica",
+     "anidacion"
+    ],
+    "project": true
+   },
+   {
+    "id": "h-extra-ficha",
+    "title": "Práctica extra: ficha de un animal",
+    "kind": "extra",
+    "skills": [
+     "anidacion",
+     "semantica"
+    ]
+   },
+   {
+    "id": "h-form-campos",
+    "title": "Campos y etiquetas",
+    "kind": "concept",
+    "skills": [
+     "formularios"
+    ]
+   },
+   {
+    "id": "h-form-botones",
+    "title": "Botones y controles",
+    "kind": "concept",
+    "skills": [
+     "formularios"
+    ]
+   },
+   {
+    "id": "h-debug-formulario",
+    "title": "Misión: el formulario mudo",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "formularios"
+    ]
+   },
+   {
+    "id": "h-extra-encuesta",
+    "title": "Práctica extra: encuesta",
+    "kind": "extra",
+    "skills": [
+     "formularios"
+    ]
+   },
+   {
+    "id": "h-jefe-proyecto",
+    "title": "Jefe: tu página completa",
+    "kind": "boss",
+    "skills": [
+     "etiquetas",
+     "anidacion",
+     "semantica",
+     "formularios"
+    ],
+    "project": true
+   }
+  ]
+ },
+ {
+  "id": "stage-3",
+  "order": 3,
+  "tech": "CSS",
+  "title": "Dale estilo",
+  "summary": "Colores, tipografía, cajas y Flexbox para que tu proyecto se vea como tú quieras.",
+  "why": "Tu página ya tiene estructura, pero se ve gris y desordenada. Toca diseñarla.",
+  "skills": [
+   {
+    "id": "selectores",
+    "label": "Selectores"
+   },
+   {
+    "id": "caja",
+    "label": "Modelo de caja"
+   },
+   {
+    "id": "flexbox",
+    "label": "Flexbox"
+   },
+   {
+    "id": "responsivo",
+    "label": "Responsivo"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "Palette",
+  "theme": "css",
+  "modules": [
+   {
+    "id": "primeros-estilos",
+    "title": "Primeros estilos",
+    "blurb": "Elegir piezas con selectores y darles colores y letras.",
+    "art": "pincel",
+    "lessonIds": [
+     "c-selectores",
+     "c-clases",
+     "c-color-letra",
+     "c-letras",
+     "c-debug-pasteleria",
+     "c-extra-poster"
+    ]
+   },
+   {
+    "id": "modelo-de-caja",
+    "title": "Modelo de caja",
+    "blurb": "Relleno, bordes, márgenes y anchos, paso a paso.",
+    "art": "capas",
+    "lessonIds": [
+     "c-caja",
+     "c-margenes",
+     "c-anchos",
+     "c-proyecto-colores",
+     "c-extra-boton"
+    ]
+   },
+   {
+    "id": "flexbox",
+    "title": "Alinear con Flexbox",
+    "blurb": "Filas, columnas, ejes, espacio y varios renglones.",
+    "art": "fila",
+    "lessonIds": [
+     "c-flex-activar",
+     "c-flex-principal",
+     "c-flex-cruzado",
+     "c-flex-wrap",
+     "c-debug-flex",
+     "c-tarjetas"
+    ]
+   },
+   {
+    "id": "pantallas",
+    "title": "Adaptarse a pantallas",
+    "blurb": "Tamaños flexibles, @media y el Jefe de etapa.",
+    "art": "pantallas",
+    "lessonIds": [
+     "c-unidades",
+     "c-responsivo",
+     "c-extra-perfil",
+     "c-jefe-proyecto"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "c-selectores",
+    "title": "Conectar CSS y selectores",
+    "kind": "concept",
+    "skills": [
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-clases",
+    "title": "Clases (.) para elegir piezas",
+    "kind": "concept",
+    "skills": [
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-color-letra",
+    "title": "Colores y fondos",
+    "kind": "practice",
+    "skills": [
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-letras",
+    "title": "Letras y tamaños",
+    "kind": "practice",
+    "skills": [
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-debug-pasteleria",
+    "title": "Misión: estilos que no llegan",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-extra-poster",
+    "title": "Práctica extra: póster del concierto",
+    "kind": "extra",
+    "skills": [
+     "selectores"
+    ]
+   },
+   {
+    "id": "c-caja",
+    "title": "Relleno y bordes",
+    "kind": "concept",
+    "skills": [
+     "caja"
+    ]
+   },
+   {
+    "id": "c-margenes",
+    "title": "Márgenes y separación",
+    "kind": "concept",
+    "skills": [
+     "caja"
+    ]
+   },
+   {
+    "id": "c-anchos",
+    "title": "Anchos y box-sizing",
+    "kind": "practice",
+    "skills": [
+     "caja"
+    ]
+   },
+   {
+    "id": "c-proyecto-colores",
+    "title": "Tu proyecto: tarjetas con estilo",
+    "kind": "practice",
+    "skills": [
+     "selectores",
+     "caja"
+    ],
+    "project": true
+   },
+   {
+    "id": "c-extra-boton",
+    "title": "Práctica extra: botón de juego",
+    "kind": "extra",
+    "skills": [
+     "caja"
+    ]
+   },
+   {
+    "id": "c-flex-activar",
+    "title": "Activar Flexbox y dirección",
+    "kind": "concept",
+    "skills": [
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-flex-principal",
+    "title": "Eje principal (justify-content)",
+    "kind": "concept",
+    "skills": [
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-flex-cruzado",
+    "title": "Eje cruzado y espacio (align-items y gap)",
+    "kind": "practice",
+    "skills": [
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-flex-wrap",
+    "title": "Varios renglones (flex-wrap)",
+    "kind": "practice",
+    "skills": [
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-debug-flex",
+    "title": "Misión: la fila que no se forma",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-tarjetas",
+    "title": "Práctica extra: tarjetas en fila",
+    "kind": "extra",
+    "skills": [
+     "caja",
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-unidades",
+    "title": "Tamaños flexibles (%, rem)",
+    "kind": "concept",
+    "skills": [
+     "responsivo"
+    ]
+   },
+   {
+    "id": "c-responsivo",
+    "title": "Pantallas pequeñas (@media)",
+    "kind": "concept",
+    "skills": [
+     "responsivo",
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-extra-perfil",
+    "title": "Práctica extra: perfil adaptable",
+    "kind": "extra",
+    "skills": [
+     "responsivo",
+     "flexbox"
+    ]
+   },
+   {
+    "id": "c-jefe-proyecto",
+    "title": "Jefe: tu proyecto con estilo",
+    "kind": "boss",
+    "skills": [
+     "selectores",
+     "caja",
+     "flexbox",
+     "responsivo"
+    ],
+    "project": true
+   }
+  ]
+ },
+ {
+  "id": "stage-4",
+  "order": 4,
+  "tech": "JavaScript",
+  "title": "Hazlo reaccionar",
+  "summary": "Botones que responden, listas que se dibujan solas y datos que se guardan en tu navegador.",
+  "why": "Tu página es bonita pero estática. Haz que responda a clics y recuerde cosas.",
+  "skills": [
+   {
+    "id": "variables",
+    "label": "Variables"
+   },
+   {
+    "id": "funciones",
+    "label": "Funciones"
+   },
+   {
+    "id": "eventos",
+    "label": "Eventos"
+   },
+   {
+    "id": "dom-js",
+    "label": "DOM"
+   },
+   {
+    "id": "objetos",
+    "label": "Arreglos y objetos"
+   },
+   {
+    "id": "json",
+    "label": "JSON"
+   },
+   {
+    "id": "localstorage",
+    "label": "localStorage"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "Zap",
+  "theme": "js",
+  "modules": [
+   {
+    "id": "primeros-pasos",
+    "title": "Primeros pasos",
+    "blurb": "De PSeInt a JavaScript: consola, cajas, cuentas y decisiones.",
+    "art": "consola",
+    "lessonIds": [
+     "j-consola",
+     "j-variables",
+     "j-operadores",
+     "j-if",
+     "j-debug-tienda",
+     "j-extra-par"
+    ]
+   },
+   {
+    "id": "recetas-listas-fichas",
+    "title": "Recetas, listas y fichas",
+    "blurb": "Funciones, arreglos, forEach y objetos, todavía en la Consola.",
+    "art": "fichas",
+    "lessonIds": [
+     "j-funciones",
+     "j-arreglos",
+     "j-ciclos",
+     "j-objetos",
+     "j-arreglo-objetos",
+     "j-extra-boletin"
+    ]
+   },
+   {
+    "id": "conectar-pagina",
+    "title": "Conectar con tu página",
+    "blurb": "Elegir elementos, cambiar texto y clases, clics y formularios.",
+    "art": "clic",
+    "lessonIds": [
+     "j-dom-texto",
+     "j-classlist",
+     "j-eventos",
+     "j-formularios",
+     "j-debug-boton",
+     "j-extra-contador"
+    ]
+   },
+   {
+    "id": "catalogo-interactivo",
+    "title": "Tu catálogo interactivo",
+    "blurb": "Dibujar listas, agregar, filtrar, borrar y marcar.",
+    "art": "catalogo",
+    "lessonIds": [
+     "j-listas",
+     "j-agregar",
+     "j-filtros",
+     "j-eliminar",
+     "j-debug-album",
+     "j-extra-compras"
+    ]
+   },
+   {
+    "id": "memoria-navegador",
+    "title": "Memoria en el navegador",
+    "blurb": "JSON y localStorage: tu catálogo que recuerda.",
+    "art": "memoria",
+    "lessonIds": [
+     "j-json",
+     "j-localstorage",
+     "j-proyecto-catalogo",
+     "j-extra-tema",
+     "j-jefe-catalogo"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "j-consola",
+    "title": "Hola, JavaScript",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "j-variables",
+    "title": "Cajas con let y const",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "j-operadores",
+    "title": "Operadores y plantillas de texto",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "j-if",
+    "title": "Decisiones con if / else y ===",
+    "kind": "concept",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "j-debug-tienda",
+    "title": "Misión: la cuenta que no aparece",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "variables"
+    ]
+   },
+   {
+    "id": "j-extra-par",
+    "title": "Práctica extra: ¿par o impar?",
+    "kind": "extra",
+    "skills": [
+     "variables"
+    ]
+   },
+   {
+    "id": "j-funciones",
+    "title": "Funciones: recetas con nombre",
+    "kind": "concept",
+    "skills": [
+     "funciones"
+    ]
+   },
+   {
+    "id": "j-arreglos",
+    "title": "Arreglos: listas en orden",
+    "kind": "concept",
+    "skills": [
+     "objetos"
+    ]
+   },
+   {
+    "id": "j-ciclos",
+    "title": "Recorrer arreglos con forEach",
+    "kind": "concept",
+    "skills": [
+     "objetos",
+     "funciones"
+    ]
+   },
+   {
+    "id": "j-objetos",
+    "title": "Objetos: fichas con clave y valor",
+    "kind": "concept",
+    "skills": [
+     "objetos"
+    ]
+   },
+   {
+    "id": "j-arreglo-objetos",
+    "title": "Arreglo de objetos",
+    "kind": "practice",
+    "skills": [
+     "objetos"
+    ]
+   },
+   {
+    "id": "j-extra-boletin",
+    "title": "Práctica extra: boletín de notas",
+    "kind": "extra",
+    "skills": [
+     "objetos",
+     "funciones"
+    ]
+   },
+   {
+    "id": "j-dom-texto",
+    "title": "Elegir elementos y cambiar texto",
+    "kind": "concept",
+    "skills": [
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-classlist",
+    "title": "Cambiar estilos con classList",
+    "kind": "concept",
+    "skills": [
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-eventos",
+    "title": "Botones que responden",
+    "kind": "concept",
+    "skills": [
+     "eventos",
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-formularios",
+    "title": "Leer lo que escriben",
+    "kind": "concept",
+    "skills": [
+     "eventos",
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-debug-boton",
+    "title": "Misión: el botón que no escucha",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "eventos"
+    ]
+   },
+   {
+    "id": "j-extra-contador",
+    "title": "Práctica extra: contador de clics",
+    "kind": "extra",
+    "skills": [
+     "eventos"
+    ]
+   },
+   {
+    "id": "j-listas",
+    "title": "Dibujar listas en pantalla",
+    "kind": "concept",
+    "skills": [
+     "objetos",
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-agregar",
+    "title": "Agregar a la lista",
+    "kind": "practice",
+    "skills": [
+     "objetos",
+     "eventos"
+    ]
+   },
+   {
+    "id": "j-filtros",
+    "title": "Buscar con filter",
+    "kind": "concept",
+    "skills": [
+     "objetos",
+     "eventos"
+    ]
+   },
+   {
+    "id": "j-eliminar",
+    "title": "Borrar y marcar",
+    "kind": "practice",
+    "skills": [
+     "objetos",
+     "eventos"
+    ]
+   },
+   {
+    "id": "j-debug-album",
+    "title": "Misión: el álbum vacío",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-extra-compras",
+    "title": "Práctica extra: lista con total",
+    "kind": "extra",
+    "skills": [
+     "dom-js",
+     "objetos"
+    ]
+   },
+   {
+    "id": "j-json",
+    "title": "JSON: objetos hechos texto",
+    "kind": "concept",
+    "skills": [
+     "json"
+    ]
+   },
+   {
+    "id": "j-localstorage",
+    "title": "localStorage: memoria que no olvida",
+    "kind": "concept",
+    "skills": [
+     "localstorage",
+     "json"
+    ]
+   },
+   {
+    "id": "j-proyecto-catalogo",
+    "title": "Tu proyecto cobra vida",
+    "kind": "practice",
+    "skills": [
+     "dom-js",
+     "eventos",
+     "objetos"
+    ],
+    "project": true
+   },
+   {
+    "id": "j-extra-tema",
+    "title": "Práctica extra: modo oscuro que recuerda",
+    "kind": "extra",
+    "skills": [
+     "localstorage",
+     "dom-js"
+    ]
+   },
+   {
+    "id": "j-jefe-catalogo",
+    "title": "Jefe: tu catálogo que recuerda",
+    "kind": "boss",
+    "skills": [
+     "dom-js",
+     "eventos",
+     "objetos",
+     "json",
+     "localstorage"
+    ],
+    "project": true
+   }
+  ]
+ },
+ {
+  "id": "stage-5",
+  "order": 5,
+  "tech": "Node.js y HTTP",
+  "title": "Abre un servidor",
+  "summary": "Crea tu propia API con rutas GET, POST, PUT y DELETE y pruébala enviando peticiones de verdad.",
+  "why": "En localStorage solo tú ves tus datos. Conectemos un servidor para compartirlos.",
+  "skills": [
+   {
+    "id": "cliente-servidor",
+    "label": "Cliente-servidor"
+   },
+   {
+    "id": "rest",
+    "label": "Rutas REST"
+   },
+   {
+    "id": "http-codigos",
+    "label": "Códigos HTTP"
+   },
+   {
+    "id": "json-api",
+    "label": "Datos JSON"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "Server",
+  "theme": "node",
+  "modules": [
+   {
+    "id": "cliente-servidor",
+    "title": "Cliente y servidor",
+    "blurb": "Tu primer servidor: rutas que responden textos y datos JSON.",
+    "art": "servidor",
+    "lessonIds": [
+     "s-hola",
+     "s-rutas",
+     "s-json",
+     "s-extra-menu"
+    ]
+   },
+   {
+    "id": "rutas-datos",
+    "title": "Rutas con datos",
+    "blurb": "Parámetros en la ruta y buscar en una lista con find.",
+    "art": "rutas",
+    "lessonIds": [
+     "s-params",
+     "s-buscar",
+     "s-rescate-ruta",
+     "s-extra-colores"
+    ]
+   },
+   {
+    "id": "codigos-datos",
+    "title": "Códigos y datos nuevos",
+    "blurb": "Responder 404, recibir datos con POST y rechazar los incorrectos con 400.",
+    "art": "codigos",
+    "lessonIds": [
+     "s-codigos",
+     "s-post",
+     "s-validar",
+     "s-extra-buzon"
+    ]
+   },
+   {
+    "id": "api-completa",
+    "title": "La API completa",
+    "blurb": "Cambiar con PUT, borrar con DELETE y armar la API de tu catálogo.",
+    "art": "api",
+    "lessonIds": [
+     "s-put",
+     "s-delete",
+     "s-rescate-api",
+     "s-extra-votos",
+     "s-jefe-api"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "s-hola",
+    "title": "Tu primer servidor",
+    "kind": "concept",
+    "skills": [
+     "cliente-servidor"
+    ]
+   },
+   {
+    "id": "s-rutas",
+    "title": "Una ruta para cada cosa",
+    "kind": "concept",
+    "skills": [
+     "cliente-servidor"
+    ]
+   },
+   {
+    "id": "s-json",
+    "title": "Responder con datos (JSON)",
+    "kind": "concept",
+    "skills": [
+     "json-api"
+    ]
+   },
+   {
+    "id": "s-extra-menu",
+    "title": "Práctica: el menú del restaurante",
+    "kind": "extra",
+    "skills": [
+     "json-api"
+    ]
+   },
+   {
+    "id": "s-params",
+    "title": "Rutas con huecos",
+    "kind": "concept",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-buscar",
+    "title": "Buscar por id",
+    "kind": "concept",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-rescate-ruta",
+    "title": "Misión: el servidor que no arranca",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "rest"
+    ]
+   },
+   {
+    "id": "s-extra-colores",
+    "title": "Práctica: diccionario de colores",
+    "kind": "extra",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-codigos",
+    "title": "Códigos de estado",
+    "kind": "concept",
+    "skills": [
+     "http-codigos"
+    ]
+   },
+   {
+    "id": "s-post",
+    "title": "Recibir datos con POST",
+    "kind": "concept",
+    "skills": [
+     "rest",
+     "json-api"
+    ]
+   },
+   {
+    "id": "s-validar",
+    "title": "Revisar lo que llega (400)",
+    "kind": "concept",
+    "skills": [
+     "http-codigos"
+    ]
+   },
+   {
+    "id": "s-extra-buzon",
+    "title": "Práctica: el buzón de mensajes",
+    "kind": "extra",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-put",
+    "title": "Cambiar con PUT",
+    "kind": "concept",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-delete",
+    "title": "Borrar con DELETE",
+    "kind": "concept",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-rescate-api",
+    "title": "Misión: la biblioteca rota",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "http-codigos"
+    ]
+   },
+   {
+    "id": "s-extra-votos",
+    "title": "Práctica: la votación",
+    "kind": "extra",
+    "skills": [
+     "rest"
+    ]
+   },
+   {
+    "id": "s-jefe-api",
+    "title": "Jefe: la API de tu catálogo",
+    "kind": "boss",
+    "skills": [
+     "rest",
+     "http-codigos",
+     "json-api",
+     "cliente-servidor"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stage-6",
+  "order": 6,
+  "tech": "Bases de datos",
+  "title": "Guarda en tablas",
+  "summary": "SQL real: consulta, ordena, cuenta, cambia y une tablas. Practicas con SQLite y ves qué cambia en MySQL.",
+  "why": "Reinicia el servidor y tu arreglo se borra. Guardémoslo en tablas que no olvidan.",
+  "skills": [
+   {
+    "id": "tablas",
+    "label": "Tablas"
+   },
+   {
+    "id": "select",
+    "label": "SELECT"
+   },
+   {
+    "id": "crud-sql",
+    "label": "INSERT/UPDATE/DELETE"
+   },
+   {
+    "id": "relaciones",
+    "label": "Relaciones y JOIN"
+   },
+   {
+    "id": "depuracion",
+    "label": "Depuración"
+   }
+  ],
+  "icon": "Database",
+  "theme": "db",
+  "modules": [
+   {
+    "id": "consultas",
+    "title": "Mira tus tablas",
+    "blurb": "Tablas, columnas y filtros con WHERE para encontrar justo lo que buscas.",
+    "art": "tablas",
+    "lessonIds": [
+     "q-tabla",
+     "q-columnas",
+     "q-where",
+     "q-where-texto",
+     "q-extra-filtros",
+     "q-rescate-filtro"
+    ]
+   },
+   {
+    "id": "ordenar",
+    "title": "Ordena y cuenta",
+    "blurb": "Ordenar con ORDER BY y contar filas con COUNT.",
+    "art": "contar",
+    "lessonIds": [
+     "q-order",
+     "q-count",
+     "q-extra-ranking"
+    ]
+   },
+   {
+    "id": "cambios",
+    "title": "Cambia los datos",
+    "blurb": "Agregar, cambiar y borrar filas: INSERT, UPDATE y DELETE.",
+    "art": "cambiar",
+    "lessonIds": [
+     "q-insert",
+     "q-update",
+     "q-delete",
+     "q-rescate-cambio",
+     "q-extra-cambios"
+    ]
+   },
+   {
+    "id": "relaciones",
+    "title": "Tablas que se conectan",
+    "blurb": "Crear tus tablas y unirlas con JOIN para armar la base de tu catálogo.",
+    "art": "relaciones",
+    "lessonIds": [
+     "q-create",
+     "q-join",
+     "q-extra-join",
+     "q-jefe"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "q-tabla",
+    "title": "Tu primera tabla",
+    "kind": "concept",
+    "skills": [
+     "tablas"
+    ]
+   },
+   {
+    "id": "q-columnas",
+    "title": "Elegir columnas",
+    "kind": "concept",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-where",
+    "title": "Filtrar con WHERE",
+    "kind": "concept",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-where-texto",
+    "title": "Buscar por texto",
+    "kind": "concept",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-extra-filtros",
+    "title": "Práctica extra: la recepción",
+    "kind": "extra",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-rescate-filtro",
+    "title": "Misión: la lista de gatos",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "select"
+    ]
+   },
+   {
+    "id": "q-order",
+    "title": "Ordenar con ORDER BY",
+    "kind": "concept",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-count",
+    "title": "Contar con COUNT",
+    "kind": "concept",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-extra-ranking",
+    "title": "Práctica extra: el informe",
+    "kind": "extra",
+    "skills": [
+     "select"
+    ]
+   },
+   {
+    "id": "q-insert",
+    "title": "Agregar filas con INSERT",
+    "kind": "concept",
+    "skills": [
+     "crud-sql"
+    ]
+   },
+   {
+    "id": "q-update",
+    "title": "Cambiar datos con UPDATE",
+    "kind": "concept",
+    "skills": [
+     "crud-sql"
+    ]
+   },
+   {
+    "id": "q-delete",
+    "title": "Borrar filas con DELETE",
+    "kind": "concept",
+    "skills": [
+     "crud-sql"
+    ]
+   },
+   {
+    "id": "q-rescate-cambio",
+    "title": "Misión: todos cumplieron 8",
+    "kind": "debug",
+    "skills": [
+     "depuracion",
+     "crud-sql"
+    ]
+   },
+   {
+    "id": "q-extra-cambios",
+    "title": "Práctica extra: un día en la clínica",
+    "kind": "extra",
+    "skills": [
+     "crud-sql"
+    ]
+   },
+   {
+    "id": "q-create",
+    "title": "Crear tu tabla",
+    "kind": "concept",
+    "skills": [
+     "tablas"
+    ]
+   },
+   {
+    "id": "q-join",
+    "title": "Unir tablas con JOIN",
+    "kind": "concept",
+    "skills": [
+     "relaciones"
+    ]
+   },
+   {
+    "id": "q-extra-join",
+    "title": "Práctica extra: ¿de quién es?",
+    "kind": "extra",
+    "skills": [
+     "relaciones"
+    ]
+   },
+   {
+    "id": "q-jefe",
+    "title": "Jefe: la base de tu catálogo",
+    "kind": "boss",
+    "skills": [
+     "tablas",
+     "select",
+     "crud-sql",
+     "relaciones"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stage-7",
+  "order": 7,
+  "tech": "Full-Stack",
+  "title": "Únelo todo",
+  "summary": "Página, API y base de datos trabajando juntas. Al final te llevas tu proyecto en un .zip.",
+  "why": "Ya tienes todas las piezas. Es momento de unirlas en una app completa y llevártela.",
+  "skills": [
+   {
+    "id": "arquitectura",
+    "label": "Arquitectura"
+   },
+   {
+    "id": "validacion",
+    "label": "Validación"
+   },
+   {
+    "id": "estados",
+    "label": "Estados de carga"
+   },
+   {
+    "id": "humo",
+    "label": "Pruebas de humo"
+   }
+  ],
+  "icon": "Rocket",
+  "theme": "fullstack",
+  "modules": [
+   {
+    "id": "api-db",
+    "title": "Tu API con base de datos",
+    "blurb": "El servidor lee, busca y guarda en una base de datos de verdad.",
+    "art": "api",
+    "lessonIds": [
+     "fs-conectar",
+     "fs-una-fila",
+     "fs-guardar",
+     "fs-rescate-api",
+     "fs-extra-borrar"
+    ]
+   },
+   {
+    "id": "pagina",
+    "title": "Tu página pide datos",
+    "blurb": "fetch lleva la página al servidor y trae los datos de vuelta.",
+    "art": "conexion",
+    "lessonIds": [
+     "fs-fetch",
+     "fs-cargando",
+     "fs-rescate-fetch",
+     "fs-extra-buscar"
+    ]
+   },
+   {
+    "id": "guardar",
+    "title": "Tu página guarda datos",
+    "blurb": "Formularios que envían, servidores que revisan y errores que se explican.",
+    "art": "formulario",
+    "lessonIds": [
+     "fs-enviar",
+     "fs-validar",
+     "fs-mostrar-error",
+     "fs-extra-tablero"
+    ]
+   },
+   {
+    "id": "llevatelo",
+    "title": "Llévatelo",
+    "blurb": "Pruebas de humo, la API de tu proyecto y tu app completa en un .zip.",
+    "art": "cohete",
+    "lessonIds": [
+     "fs-salud",
+     "fs-extra-humo",
+     "fs-jefe"
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "fs-conectar",
+    "title": "Tu servidor lee la base",
+    "kind": "concept",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-una-fila",
+    "title": "Un libro con ?",
+    "kind": "concept",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-guardar",
+    "title": "Guardar en la base",
+    "kind": "concept",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-rescate-api",
+    "title": "Misión de rescate: la API rota",
+    "kind": "debug",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-extra-borrar",
+    "title": "Práctica extra: quitar libros",
+    "kind": "extra",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-fetch",
+    "title": "Tu página pide datos",
+    "kind": "concept",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-cargando",
+    "title": "Cargando… y lista vacía",
+    "kind": "concept",
+    "skills": [
+     "estados"
+    ]
+   },
+   {
+    "id": "fs-rescate-fetch",
+    "title": "Misión de rescate: la lista que no llega",
+    "kind": "debug",
+    "skills": [
+     "estados"
+    ]
+   },
+   {
+    "id": "fs-extra-buscar",
+    "title": "Práctica extra: buscador",
+    "kind": "extra",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-enviar",
+    "title": "Enviar desde la página",
+    "kind": "concept",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-validar",
+    "title": "El servidor revisa",
+    "kind": "concept",
+    "skills": [
+     "validacion"
+    ]
+   },
+   {
+    "id": "fs-mostrar-error",
+    "title": "Cuando algo sale mal",
+    "kind": "concept",
+    "skills": [
+     "validacion",
+     "estados"
+    ]
+   },
+   {
+    "id": "fs-extra-tablero",
+    "title": "Práctica extra: botón Quitar",
+    "kind": "extra",
+    "skills": [
+     "arquitectura"
+    ]
+   },
+   {
+    "id": "fs-salud",
+    "title": "Prueba de humo",
+    "kind": "concept",
+    "skills": [
+     "humo"
+    ]
+   },
+   {
+    "id": "fs-extra-humo",
+    "title": "Práctica extra: tu robot de pruebas",
+    "kind": "extra",
+    "skills": [
+     "humo"
+    ]
+   },
+   {
+    "id": "fs-jefe",
+    "title": "Jefe de Etapa: la API de tu proyecto",
+    "kind": "boss",
+    "skills": [
+     "arquitectura",
+     "validacion",
+     "humo"
+    ]
+   }
+  ]
+ }
+]

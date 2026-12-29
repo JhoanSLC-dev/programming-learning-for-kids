@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ChartBar, Map, Settings, Star, Store, Code } from 'lucide-vue-next'
 import ThemeToggle from './ThemeToggle.vue'
+import AvatarIcon from './AvatarIcon.vue'
+import { useProfilesStore } from '@/stores/profiles'
 import { usePreferencesStore } from '@/stores/preferences'
 
 const store = usePreferencesStore()
+const profiles = useProfilesStore()
 const links = [
   { to: '/', label: 'Ruta', icon: Map },
   { to: '/progreso', label: 'Progreso', icon: ChartBar },
@@ -32,5 +35,8 @@ const links = [
       <Star class="size-4 text-warning" aria-hidden="true" />{{ store.prefs.stars }}
     </span>
     <ThemeToggle />
+    <RouterLink v-if="profiles.active" to="/perfiles" class="ml-1 inline-flex items-center gap-2 rounded-xl p-1 text-sm font-bold hover:bg-surface-2 sm:pr-2.5" :aria-label="`Perfil de ${profiles.active.name}: cambiar de persona`">
+      <AvatarIcon :avatar="profiles.active.avatar" size="sm" /><span class="hidden max-w-28 truncate lg:inline">{{ profiles.active.name }}</span>
+    </RouterLink>
   </nav>
 </template>

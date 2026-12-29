@@ -3,18 +3,15 @@ import { ref } from 'vue'
 import { Download, Upload } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import { createBackup, parseBackup, type Backup } from '@/core/storage/backup'
-import { downloadJson } from '@/app/download'
+import { parseBackup, type Backup } from '@/core/storage/backup'
+import { useProfilesStore } from '@/stores/profiles'
 import { usePreferencesStore } from '@/stores/preferences'
-import { useProgressStore } from '@/stores/progress'
-import { useWorkspaceStore } from '@/stores/workspace'
-import { useProjectStore } from '@/stores/project'
-import { flushPersistence, getKV } from '@/stores/persistence'
+import { useBackup } from '@/composables/useBackup'
+import { getKV } from '@/stores/persistence'
 
 const prefs = usePreferencesStore()
-const progress = useProgressStore()
-const ws = useWorkspaceStore()
-const project = useProjectStore()
+const profiles = useProfilesStore()
+const backup = useBackup()
 
 const STORAGE_LABEL = { indexeddb: 'IndexedDB de este navegador', localstorage: 'localStorage (respaldo)', memory: 'memoria temporal: se perderá al cerrar' }
 const storageKind = getKV().kind
@@ -24,8 +21,7 @@ const confirmOpen = ref(false)
 const fileInput = ref<HTMLInputElement>()
 
 function exportBackup(): void {
-  const backup = createBackup({ preferences: prefs.prefs, progress: progress.state, workspace: ws.state, project: project.state })
-  downloadJson(backup, `taller-respaldo-${new Date().toISOString().slice(0, 10)}.json`)
+  backup.exportBackup()
   message.value = { tone: 'success', text: 'Respaldo descargado.' }
 }
 
@@ -44,14 +40,7 @@ async function onFile(e: Event): Promise<void> {
 }
 
 async function confirmRestore(): Promise<void> {
-  const b = pending.value
-  if (b) {
-    prefs.replace(b.preferences)
-    progress.replace(b.progress)
-    ws.replace(b.workspace)
-    project.replace(b.project)
-    await flushPersistence()
-  }
+  if (pending.value) await backup.restore(pending.value)
   confirmOpen.value = false
   message.value = { tone: 'success', text: 'Respaldo restaurado.' }
 }
@@ -108,7 +97,7 @@ const lessonCount = (b: Backup): number => Object.values(b.progress.lessons).fil
     <section class="space-y-3 rounded-[var(--radius-panel)] border border-border bg-surface p-5">
       <h2 class="font-semibold">Respaldo</h2>
       <p class="text-sm text-muted">
-        Todo se guarda en {{ STORAGE_LABEL[storageKind] }}. Descarga un respaldo para llevar tu progreso, tu código y tus temas a otro equipo.
+        Todo se guarda en {{ STORAGE_LABEL[storageKind] }}. Descarga un respaldo para llevar tu progreso, tu código, tus creaciones y tus temas a otro equipo.
       </p>
       <div class="flex flex-wrap gap-2">
         <BaseButton variant="primary" :icon="Download" @click="exportBackup">Descargar respaldo</BaseButton>
@@ -121,7 +110,7 @@ const lessonCount = (b: Backup): number => Object.values(b.progress.lessons).fil
     <BaseModal v-model="confirmOpen" title="¿Restaurar este respaldo?">
       <p v-if="pending" class="text-sm text-muted">
         Del {{ new Date(pending.exportedAt).toLocaleString('es') }}: {{ lessonCount(pending) }} lecciones completadas y {{ pending.preferences.stars }} estrellas.
-        Lo que tienes ahora en este navegador se reemplazará.
+        Reemplazará lo que tiene ahora {{ profiles.active?.name ?? 'este perfil' }}; los demás perfiles no cambian.
       </p>
       <template #footer>
         <BaseButton variant="ghost" @click="confirmOpen = false">Cancelar</BaseButton>

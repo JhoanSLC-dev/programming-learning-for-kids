@@ -12,6 +12,8 @@ const data = () => ({
   },
   workspace: { ...emptyWorkspace(), drafts: { 'p1-hola': { level: 'modificar' as const, codes: { modificar: 'Algoritmo A' } } } },
   project: defaultProject(),
+  profile: { name: 'Sol', avatar: 'gato' },
+  creations: { items: [{ id: 'c1', kind: 'pseint' as const, title: 'Mi juego', files: { main: 'Algoritmo A' }, updatedAt: new Date().toISOString() }] },
 })
 
 describe('respaldo JSON', () => {
@@ -38,6 +40,19 @@ describe('respaldo JSON', () => {
     const v2 = { ...createBackup(data()), schemaVersion: 2, project }
     const result = parseBackup(JSON.stringify(v2))
     expect(result.ok && result.backup.project).toEqual({ ...project, storage: {} })
+  })
+
+  it('migra un respaldo v4: recibe perfil vacío y sin creaciones, y conserva lo demás', () => {
+    const d = data()
+    const { profile: _p, creations: _c, ...rest } = createBackup(d)
+    const result = parseBackup(JSON.stringify({ ...rest, schemaVersion: 4 }))
+    expect(result.ok && { p: result.backup.profile, c: result.backup.creations, g: result.backup.progress }).toEqual({ p: null, c: { items: [] }, g: d.progress })
+  })
+
+  it('perfil y creaciones viajan en el respaldo', () => {
+    const d = data()
+    const result = parseBackup(JSON.stringify(createBackup(d)))
+    expect(result.ok && { profile: result.backup.profile, creations: result.backup.creations }).toEqual({ profile: d.profile, creations: d.creations })
   })
 
   it('el localStorage del proyecto viaja en el respaldo', () => {
@@ -69,7 +84,7 @@ describe('migración de ids de lección (currículo reordenado)', () => {
       workspace: { drafts: { 'h-formularios': { level: 'modificar', codes: { modificar: '<form></form>' } } }, lastLessonId: 'h-enlaces-imagenes' },
     }
     const v4 = migrateBackup(v3) as { schemaVersion: number; progress: { lessons: Record<string, unknown> }; workspace: { drafts: Record<string, unknown>; lastLessonId: string } }
-    expect(v4.schemaVersion).toBe(4)
+    expect(v4.schemaVersion).toBe(5)
     expect(Object.keys(v4.progress.lessons).sort()).toEqual(['h-enlaces', 'h-form-campos', 'p1-hola'])
     expect(Object.keys(v4.workspace.drafts)).toEqual(['h-form-campos'])
     expect(v4.workspace.lastLessonId).toBe('h-enlaces')

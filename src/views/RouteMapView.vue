@@ -2,10 +2,12 @@
 import { computed, ref } from 'vue'
 import { ArrowRight, Bug, Check, ChevronDown, Crown, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
 import StageIcon from '@/components/ui/StageIcon.vue'
+import BackupReminder from '@/components/ui/BackupReminder.vue'
 import ModuleArt from '@/components/ui/ModuleArt.vue'
-import { STAGES } from '@/data/stages'
+import { OUTLINE as STAGES } from '@/data/stages/outline'
 import { baseLessons, isBaseLesson, isLessonDone, isLessonUnlocked, isStageUnlocked } from '@/core/curriculum/mastery'
-import type { Lesson, Stage, StageModule } from '@/core/curriculum/schema'
+import type { StageModule } from '@/core/curriculum/schema'
+import type { LessonOutline as Lesson, StageOutline as Stage } from '@/core/curriculum/outline'
 import { useProgressStore } from '@/stores/progress'
 import { usePreferencesStore } from '@/stores/preferences'
 import { useProjectStore } from '@/stores/project'
@@ -43,7 +45,7 @@ const expanded = (s: Stage): boolean => toggled.value[s.id] ?? s.id === current.
 /** Solo la primera lección cerrada de cada etapa dice qué falta; las demás muestran el candado (y el motivo al pasar el mouse). */
 const firstLocked = computed(() => new Set(built.map((s) => baseLessons(s).find((l) => !unlocked(l.id))?.id).filter(Boolean)))
 /** Acceso al proyecto en espiral: la última lección del proyecto que ya está abierta. */
-const projectLesson = computed(() => [...built.flatMap((s) => s.lessons)].reverse().find((l) => l.web?.project && unlocked(l.id)) ?? null)
+const projectLesson = computed(() => [...built.flatMap((s) => s.lessons)].reverse().find((l) => l.project && unlocked(l.id)) ?? null)
 
 function lockReason(stage: Stage, lesson: Lesson): string {
   if (lesson.kind === 'boss') return 'Se abre al lograr todas las lecciones de la etapa'
@@ -55,6 +57,7 @@ function lockReason(stage: Stage, lesson: Lesson): string {
 
 <template>
   <div class="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+    <BackupReminder />
     <!-- Continúa tu misión -->
     <section
       v-if="current"

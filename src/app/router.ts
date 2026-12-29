@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { useProfilesStore } from '@/stores/profiles'
 import RouteMapView from '@/views/RouteMapView.vue'
 
 declare module 'vue-router' {
@@ -20,11 +21,20 @@ export const router = createRouter({
       component: () => import('@/views/WorkspaceView.vue'),
       meta: { title: 'Taller', bare: true },
     },
+    { path: '/bienvenida', name: 'welcome', component: () => import('@/views/WelcomeView.vue'), meta: { title: 'Bienvenida', bare: true } },
+    { path: '/perfiles', name: 'profiles', component: () => import('@/views/ProfilesView.vue'), meta: { title: 'Perfiles' } },
     { path: '/progreso', name: 'progress', component: () => import('@/views/ProgressView.vue'), meta: { title: 'Mi progreso' } },
     { path: '/tienda', name: 'shop', component: () => import('@/views/ShopView.vue'), meta: { title: 'Tienda de temas' } },
     { path: '/ajustes', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { title: 'Ajustes y respaldo' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+/** Primera visita (sin perfil): empieza por la bienvenida. */
+router.beforeEach((to) => {
+  const known = useProfilesStore().active !== null
+  if (to.name === 'map' && !known) return { name: 'welcome' }
+  if (to.name === 'welcome' && known) return { name: 'map' }
 })
 
 router.afterEach((to) => {

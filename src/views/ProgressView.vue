@@ -4,14 +4,14 @@ import { CircleCheck, Download, Lock, Swords } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import StageIcon from '@/components/ui/StageIcon.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
-import { STAGES } from '@/data/stages'
+import { OUTLINE as STAGES } from '@/data/stages/outline'
+import { loadStage } from '@/data/stages/load'
 import { isLessonDone, isLessonUnlocked, stageMastery } from '@/core/curriculum/mastery'
 import { download } from '@/app/download'
 import { useProgressStore } from '@/stores/progress'
 import { usePreferencesStore } from '@/stores/preferences'
 import { useProjectStore } from '@/stores/project'
 import { PROJECT_BASE_HTML, fillTemplate } from '@/data/projects'
-import { STAGE_7 } from '@/data/stages/stage-7-fullstack'
 import { makeZip } from '@/core/export/zip'
 import { projectBundle, slugify } from '@/core/export/project-bundle'
 
@@ -20,16 +20,16 @@ const prefs = usePreferencesStore()
 const bossOf = (stageId: string) => STAGES.find((s) => s.id === stageId)?.lessons.find((l) => l.kind === 'boss')
 
 const project = useProjectStore()
-const fullstackBoss = STAGE_7.lessons.find((l) => l.kind === 'boss')!
 const hasServer = computed(() => !!project.state.files['server.js']?.trim())
 const downloaded = ref(false)
 /** Tu proyecto en un .zip: página en public/, servidor, base y un README con los pasos para tu compu. */
-function downloadProject(): void {
+async function downloadProject(): Promise<void> {
+  const boss = (await loadStage('stage-7')).lessons.find((l) => l.kind === 'boss')!
   const entries = projectBundle({
     name: project.state.name,
     files: project.state.files,
     baseHtml: fillTemplate(PROJECT_BASE_HTML, project.state),
-    dbSetup: fullstackBoss.http!.db!,
+    dbSetup: boss.http!.db!,
   })
   download(makeZip(entries), `${slugify(project.state.name)}.zip`, 'application/zip')
   downloaded.value = true

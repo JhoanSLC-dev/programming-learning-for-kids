@@ -1,36 +1,44 @@
 import { z } from 'zod'
 import { migrateProgressIds, migrateWorkspaceIds } from '../curriculum/lesson-ids'
+import { ProfileInfoSchema, type ProfileInfo } from './profiles'
 import { PreferencesSchema, type Preferences } from './preferences'
 import {
+  CreationsStateSchema,
   SpiralProjectStateSchema,
   StudentProgressSchema,
   WorkspaceStateSchema,
   defaultProject,
+  emptyCreations,
   emptyProgress,
   emptyWorkspace,
+  type CreationsState,
   type SpiralProjectState,
   type StudentProgress,
   type WorkspaceState,
 } from '@/core/curriculum/state-schema'
 
-export const BACKUP_VERSION = 4
+export const BACKUP_VERSION = 5
 
 export const BackupSchema = z.object({
   app: z.literal('taller-codigo'),
   schemaVersion: z.literal(BACKUP_VERSION),
   exportedAt: z.iso.datetime(),
+  profile: ProfileInfoSchema.nullable(),
   preferences: PreferencesSchema,
   progress: StudentProgressSchema,
   workspace: WorkspaceStateSchema,
   project: SpiralProjectStateSchema,
+  creations: CreationsStateSchema,
 })
 export type Backup = z.infer<typeof BackupSchema>
 
 export interface BackupData {
+  profile: ProfileInfo | null
   preferences: Preferences
   progress: StudentProgress
   workspace: WorkspaceState
   project: SpiralProjectState
+  creations: CreationsState
 }
 
 export function createBackup(data: BackupData, now = new Date()): Backup {
@@ -56,6 +64,8 @@ const MIGRATIONS: Record<number, (json: Record<string, unknown>) => Record<strin
       workspace: workspace.success ? migrateWorkspaceIds(workspace.data) : v3.workspace,
     }
   },
+  // v5 (Fase 8): perfil (nombre y avatar) y «Mis creaciones».
+  4: (v4) => ({ ...v4, schemaVersion: 5, profile: null, creations: emptyCreations() }),
 }
 
 export function migrateBackup(json: unknown): unknown {

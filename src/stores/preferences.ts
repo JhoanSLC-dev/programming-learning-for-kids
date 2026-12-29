@@ -34,6 +34,14 @@ export const usePreferencesStore = defineStore('preferences', () => {
     prefs.value.ownedThemes = [...prefs.value.ownedThemes, id]
     return true
   }
+  const owns = (id: string): boolean => prefs.value.ownedItems.includes(id)
+  /** Avatares, accesorios y marcos. Devuelve false si no alcanza el saldo o ya lo tiene. */
+  function buyItem(id: string, price: number): boolean {
+    if (owns(id) || prefs.value.stars < price) return false
+    prefs.value.stars -= price
+    prefs.value.ownedItems = [...prefs.value.ownedItems, id]
+    return true
+  }
   function addStars(n: number): void {
     prefs.value.stars += n
   }
@@ -41,5 +49,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     prefs.value = structuredClone(next)
   }
 
-  return { prefs, hydrate, toggleColorMode, selectTheme, buyTheme, addStars, replace }
+  return { prefs, hydrate, toggleColorMode, selectTheme, buyTheme, owns, buyItem, addStars, replace }
 })

@@ -17,6 +17,12 @@ export const PreferencesSchema = z.object({
   tutorMode: z.boolean().default(false),
   /** Dentro del Modo tutor: saltar el paso 1 (Adivina) e ir directo a Pruébalo. */
   tutorSkipPredict: z.boolean().default(false),
+  /** Tienda: avatares, accesorios de Tuerca y marcos del diploma ya desbloqueados. */
+  ownedItems: z.array(z.string()).default([]),
+  accessory: z.string().default('ninguno'),
+  diplomaFrame: z.string().default('sencillo'),
+  /** Lecciones logradas al hacer (o posponer) el último respaldo. */
+  backupMark: z.number().int().min(0).default(0),
 })
 export type Preferences = z.infer<typeof PreferencesSchema>
 
@@ -32,6 +38,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   runSpeed: 'normal',
   tutorMode: false,
   tutorSkipPredict: false,
+  ownedItems: [],
+  accessory: 'ninguno',
+  diplomaFrame: 'sencillo',
+  backupMark: 0,
 }
 
 export const defaultPreferences = (): Preferences => structuredClone(DEFAULT_PREFERENCES)

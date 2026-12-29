@@ -29,7 +29,13 @@ export async function openIndexedDB(factory: IDBFactory = indexedDB): Promise<KV
   return {
     kind: 'indexeddb',
     get: (key) => req(tx('readonly').get(key)),
-    set: async (key, value) => void (await req(tx('readwrite').put(value, key))),
+    set: async (key, value) => {
+      const store = tx('readwrite')
+      const put = store.put(value, key)
+      // Confirma ya: si la página se está cerrando, el navegador cancelaría la escritura.
+      store.transaction.commit?.()
+      await req(put)
+    },
     delete: async (key) => void (await req(tx('readwrite').delete(key))),
   }
 }

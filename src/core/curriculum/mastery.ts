@@ -1,12 +1,25 @@
-import type { Lesson, Stage } from './schema'
+import type { LessonKind, Skill } from './schema'
 import type { StudentProgress } from './state-schema'
+
+/** Lo mínimo que necesitan estas reglas: sirven para la etapa completa y para su índice (outline). */
+export interface LessonLike {
+  id: string
+  title: string
+  kind: LessonKind
+  skills: string[]
+}
+export interface StageLike<L extends LessonLike = LessonLike> {
+  id: string
+  skills: Skill[]
+  lessons: L[]
+}
 
 /** Reglas de progreso por dominio. Sin rachas ni vidas: solo lo que el alumno ya logró. */
 
 export const isLessonDone = (p: StudentProgress, lessonId: string): boolean => p.lessons[lessonId]?.baseDone === true
 
 /** `unlockAll`: Modo tutor (Ajustes) — todo abierto para repasar o saltar. */
-export function isStageUnlocked(stages: Stage[], p: StudentProgress, stageId: string, unlockAll = false): boolean {
+export function isStageUnlocked(stages: StageLike[], p: StudentProgress, stageId: string, unlockAll = false): boolean {
   const i = stages.findIndex((s) => s.id === stageId)
   if (i <= 0 || unlockAll) return i >= 0 && (unlockAll || i === 0)
   const prev = stages[i - 1]!
@@ -15,15 +28,15 @@ export function isStageUnlocked(stages: Stage[], p: StudentProgress, stageId: st
 }
 
 /** Práctica extra: opcional, nunca bloquea ni cuenta para avanzar. */
-export const isBaseLesson = (l: Lesson): boolean => l.kind !== 'extra'
-export const baseLessons = (stage: Stage): Lesson[] => stage.lessons.filter(isBaseLesson)
+export const isBaseLesson = (l: LessonLike): boolean => l.kind !== 'extra'
+export const baseLessons = <L extends LessonLike>(stage: StageLike<L>): L[] => stage.lessons.filter(isBaseLesson)
 
 /**
  * Lecciones en orden: cada lección base abre la siguiente (las extras no cuentan).
  * Una extra se abre con la lección base que la precede. Jefe: todas las bases anteriores.
  * Lo ya logrado siempre sigue abierto (así un cambio de currículo nunca encierra progreso).
  */
-export function isLessonUnlocked(stages: Stage[], p: StudentProgress, lessonId: string, unlockAll = false): boolean {
+export function isLessonUnlocked(stages: StageLike[], p: StudentProgress, lessonId: string, unlockAll = false): boolean {
   const stage = stages.find((s) => s.lessons.some((l) => l.id === lessonId))
   if (!stage || !isStageUnlocked(stages, p, stage.id, unlockAll)) return false
   if (unlockAll || isLessonDone(p, lessonId)) return true
@@ -35,7 +48,7 @@ export function isLessonUnlocked(stages: Stage[], p: StudentProgress, lessonId: 
 }
 
 /** Siguiente lección base después de `lessonId` (o null al final de la etapa). */
-export function nextBaseLesson(stage: Stage, lessonId: string): Lesson | null {
+export function nextBaseLesson<L extends LessonLike>(stage: StageLike<L>, lessonId: string): L | null {
   const idx = stage.lessons.findIndex((l) => l.id === lessonId)
   return stage.lessons.slice(idx + 1).find(isBaseLesson) ?? null
 }
@@ -47,9 +60,9 @@ export interface SkillMastery {
   total: number
 }
 
-export function stageMastery(stage: Stage, p: StudentProgress): SkillMastery[] {
+export function stageMastery(stage: StageLike, p: StudentProgress): SkillMastery[] {
   return stage.skills.map((skill) => {
-    const lessons = baseLessons(stage).filter((l: Lesson) => l.skills.includes(skill.id))
+    const lessons = baseLessons(stage).filter((l) => l.skills.includes(skill.id))
     return {
       skillId: skill.id,
       label: skill.label,
@@ -59,7 +72,7 @@ export function stageMastery(stage: Stage, p: StudentProgress): SkillMastery[] {
   })
 }
 
-export function findLesson(stages: Stage[], lessonId: string): { stage: Stage; lesson: Lesson } | null {
+export function findLesson<S extends StageLike>(stages: S[], lessonId: string): { stage: S; lesson: S['lessons'][number] } | null {
   for (const stage of stages) {
     const lesson = stage.lessons.find((l) => l.id === lessonId)
     if (lesson) return { stage, lesson }

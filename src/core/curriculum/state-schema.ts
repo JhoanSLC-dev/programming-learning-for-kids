@@ -49,6 +49,19 @@ export const SpiralProjectStateSchema = z.object({
 })
 export type SpiralProjectState = z.infer<typeof SpiralProjectStateSchema>
 
+/** Modo libre: programas de PSeInt o páginas web propias, sin objetivos ni revisión. */
+export const CreationSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(['pseint', 'web']),
+  title: z.string().min(1).max(60),
+  files: z.record(z.string(), z.string()),
+  updatedAt: z.iso.datetime(),
+})
+export type Creation = z.infer<typeof CreationSchema>
+export const CreationsStateSchema = z.object({ items: z.array(CreationSchema) })
+export type CreationsState = z.infer<typeof CreationsStateSchema>
+export const emptyCreations = (): CreationsState => ({ items: [] })
+
 export const emptyProgress = (): StudentProgress => ({ lessons: {} })
 export const emptyWorkspace = (): WorkspaceState => ({ drafts: {}, lastLessonId: null })
 export const defaultProject = (): SpiralProjectState => ({

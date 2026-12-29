@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Globe, LayoutList, Lock } from 'lucide-vue-next'
 import WorkspaceLayout, { type Focus } from '@/components/workspace/WorkspaceLayout.vue'
@@ -15,10 +15,11 @@ import BrowserBridge from '@/components/workspace/BrowserBridge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import type { WebLab } from '@/components/workspace/LabPanel.vue'
 import type { LineMark } from '@/components/workspace/CodeEditor.vue'
-import { STAGES } from '@/data/stages'
+import { OUTLINE } from '@/data/stages/outline'
+import { loadStage } from '@/data/stages/load'
 import { findLesson, isLessonUnlocked, nextBaseLesson } from '@/core/curriculum/mastery'
 import { canBypassStage, practiceStarted, showsMemory, workspaceMode } from '@/core/curriculum/workspace-mode'
-import type { LabTab } from '@/core/curriculum/schema'
+import type { LabTab, Stage } from '@/core/curriculum/schema'
 import { KEYWORDS_DISPLAY, normalize } from '@/core/engines/pseint'
 import { topLevelNames } from '@/core/engines/sandbox'
 import type { HttpRequest } from '@/core/engines/http-sim'
@@ -34,8 +35,23 @@ const ws = useWorkspaceStore()
 const project = useProjectStore()
 const prefs = usePreferencesStore()
 
-const found = computed(() => findLesson(STAGES, String(route.params.lessonId)))
-const unlocked = computed(() => found.value !== null && isLessonUnlocked(STAGES, progress.state, found.value.lesson.id, prefs.prefs.tutorMode))
+/** El índice dice en qué etapa está; las lecciones de esa etapa se cargan al abrirla. */
+const outline = computed(() => findLesson(OUTLINE, String(route.params.lessonId)))
+const stage = shallowRef<Stage | null>(null)
+const loadFailed = ref(false)
+async function load(id: string | undefined): Promise<void> {
+  loadFailed.value = false
+  if (!id || stage.value?.id === id) return
+  try {
+    const s = await loadStage(id)
+    if (outline.value?.stage.id === id) stage.value = s
+  } catch {
+    loadFailed.value = true
+  }
+}
+watch(() => outline.value?.stage.id, load, { immediate: true })
+const found = computed(() => (stage.value ? findLesson([stage.value], String(route.params.lessonId)) : null))
+const unlocked = computed(() => outline.value !== null && isLessonUnlocked(OUTLINE, progress.state, outline.value.lesson.id, prefs.prefs.tutorMode))
 watch(
   [found, unlocked],
   ([f, u]) => {
@@ -221,7 +237,7 @@ const completions = computed(() => {
 </script>
 
 <template>
-  <div v-if="!found" class="grid h-full place-items-center p-6 text-center">
+  <div v-if="!outline" class="grid h-full place-items-center p-6 text-center">
     <div class="space-y-3">
       <p class="font-semibold">No encontramos esa lección.</p>
       <RouterLink to="/" class="text-accent underline">Volver al mapa de ruta</RouterLink>
@@ -234,6 +250,14 @@ const completions = computed(() => {
       <p class="text-sm text-muted">Completa el objetivo base de las lecciones anteriores para abrirla.</p>
       <RouterLink to="/" class="text-accent underline">Volver al mapa de ruta</RouterLink>
     </div>
+  </div>
+  <div v-else-if="!found" class="grid h-full place-items-center p-6 text-center" role="status">
+    <div v-if="loadFailed" class="space-y-3">
+      <p class="font-semibold">No pudimos abrir esta lección.</p>
+      <p class="text-sm text-muted">Revisa tu conexión a internet y vuelve a intentarlo.</p>
+      <BaseButton variant="primary" @click="load(outline.stage.id)">Intentar otra vez</BaseButton>
+    </div>
+    <p v-else class="font-semibold text-muted">Abriendo la lección…</p>
   </div>
   <div v-else-if="lesson && lp && needsProject" class="h-full">
     <ProjectPicker @choose="(t, n) => ws.chooseProject(t, n)" />
