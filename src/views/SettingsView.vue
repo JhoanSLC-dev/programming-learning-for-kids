@@ -78,20 +78,8 @@ const lessonCount = (b: Backup): number => Object.values(b.progress.lessons).fil
 
     <section class="space-y-3 rounded-[var(--radius-panel)] border border-border bg-surface p-5">
       <h2 class="font-semibold">Para familias y docentes</h2>
-      <label class="flex items-start justify-between gap-4 text-sm">
-        <span>
-          Modo tutor (desbloquear todas las lecciones)
-          <span class="mt-0.5 block text-xs text-muted">Permite saltar o repasar libremente según la edad del estudiante. El progreso logrado no cambia.</span>
-        </span>
-        <input v-model="prefs.prefs.tutorMode" type="checkbox" role="switch" class="mt-1 size-4 shrink-0 accent-[var(--c-accent)]" />
-      </label>
-      <label v-if="prefs.prefs.tutorMode" class="ml-6 flex items-start justify-between gap-4 border-l-2 border-border pl-4">
-        <span>
-          Saltar el paso «1. Adivina»
-          <span class="mt-0.5 block text-xs text-muted">Las lecciones empiezan directo en «2. Pruébalo». Útil para repasar con estudiantes mayores.</span>
-        </span>
-        <input v-model="prefs.prefs.tutorSkipPredict" type="checkbox" role="switch" class="mt-1 size-4 shrink-0 accent-[var(--c-accent)]" />
-      </label>
+      <p class="text-sm text-muted">Informe de avance para imprimir y Modo tutor (abrir todas las lecciones){{ prefs.prefs.tutorMode ? ': ahora está activo' : '' }}.</p>
+      <RouterLink to="/adultos" class="tc-press inline-flex h-10 items-center rounded-xl border border-border bg-surface px-4 text-sm font-bold">Abrir</RouterLink>
     </section>
 
     <section class="space-y-3 rounded-[var(--radius-panel)] border border-border bg-surface p-5">

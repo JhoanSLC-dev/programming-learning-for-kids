@@ -41,6 +41,7 @@ Una idea por tarjeta, nunca un muro de texto. Campos (atajos `part`, `ex`, `out`
 - `syntaxParts[{token, role, explanation, colorRole}]` = anatomía de la orden; `colorRole`: `action` (órdenes), `string`, `number`, `var`, `operator`, `structure` (cierres, métodos), `punctuation`.
 - `example{code, notes}` + `exampleOutput` = **Ejemplo → Así se ve en pantalla**. Modos: `console` (por defecto), `bubbles`, `boxes` (`"nombre = valor"`, como la pestaña Memoria), `text` y `html` (la página real en un iframe sin scripts; con `page`, el ejemplo es CSS aplicado a ese HTML). `inputs` = lo que se escribe en cada Leer. En la Etapa 5, cada línea es `MÉTODO /ruta {cuerpo}? → código cuerpo`. En la Etapa 6, modo `table`: la primera línea son los títulos y cada columna se separa con ` | ` (es el último SELECT del ejemplo sobre los datos de la lección).
 - `comparison{wrongCode, wrongReason, rightCode, rightReason}` = **Cuidado / Así sí** con un error real de niños.
+- `more: true` = tarjeta de ampliación: queda tras «Saber más» (siempre al final, con al menos dos principales antes).
 - `terms` = solo palabras de **esta** lección; `tip` = consejo breve al pie.
 
 Reglas (las vigila `tests/concept-cards.test.ts`):
@@ -64,3 +65,8 @@ Reglas (las vigila `tests/concept-cards.test.ts`):
 
 ## Mensajes de error
 Cada `EngineError.code` debe tener regla en `src/core/errors/catalog.ts` con `title`, `explanation` (Capa 1), `expected`, `hint` (Capa 2). Marcadores: `{line}`, `{word}`, `{suggestion}`, `{tag}`, `{prop}`… Las reglas de HTML/CSS/JS están en `catalog-web.ts` y las del servidor en `catalog-http.ts`. Un código sin regla cae en un mensaje genérico llano: nunca se muestra el error crudo.
+
+## Al cambiar lecciones
+- `npm test -- -u` regenera `src/data/stages/outline.json` (títulos, orden, tipos y habilidades que usan el mapa y el progreso).
+- Un tipo de check nuevo necesita su explicación en `explainCheck` (`src/core/curriculum/explain.ts`); `tests/explain.test.ts` revisa que cada objetivo sin lograr de cada lección tenga la suya, sin restos técnicos.
+- Adivina mezcla las opciones: ninguna debe depender de su posición («la anterior»). Las que resumen («Las dos cosas») quedan al final solas.

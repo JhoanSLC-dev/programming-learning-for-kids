@@ -1,7 +1,7 @@
 # Arquitectura
 
 ## Principios
-1. **Local-first**: todo corre en el navegador. Backend real solo en Fase 8 (`VITE_USE_BACKEND=false` por defecto).
+1. **Local-first**: todo corre en el navegador. Un backend real sería opcional (Fase 9).
 2. **Motores desacoplados**: `src/core/engines/*` son TS puro, testeables en Node, sin Vue/Pinia.
 3. **Currículo como datos**: `src/data/stages/` → validado por esquemas Zod de `src/core/curriculum/`.
 4. **Ejecución aislada**: iframe sandbox / Web Worker / intérprete con límite de pasos.
@@ -20,13 +20,14 @@ views/ ──> components/{ui,workspace}/ ──> stores/ (Pinia) ──> core/ 
 | `src/components/workspace/` | Layout 3 paneles, Header, Misión + PrimmGate, Editor (marcas, huecos, bloques), Andamiaje, Lupa 2 capas, Consola con `Leer`, RunControls, Inspector de variables, Escenario del robot, Puente a JS, Celebración; Vista previa web, Rayos X (árbol DOM), Laboratorio de Caja/Flexbox, selector del proyecto; pestañas de archivos, Laboratorio de JS (Consola, Memoria, localStorage), pantalla "Otro navegador" | Fase 4 ✔ |
 | `src/app/editor/` | lenguaje PSeInt para CodeMirror (resaltado stream) + autocompletado progresivo; HTML/CSS con `@codemirror/lang-html`/`lang-css` | Fase 3 ✔ |
 | `src/core/curriculum/` | esquemas Zod (lección, estado), evaluador de criterios, dominio/desbloqueo | Fase 1 ✔ |
-| `src/core/storage/` | KV (IndexedDB/localStorage/memoria), preferencias, respaldo v2 + migraciones | Fase 1 ✔ |
+| `src/core/storage/` | KV (IndexedDB/localStorage/memoria), preferencias, rescate de datos dañados (`repair`), perfiles (`scopedKV`), respaldo v5 + migraciones | Fase 8 ✔ |
 | `src/core/engines/pseint` | lexer → parser (AST) → intérprete generador; `PseintRun` (paso a paso) y `runPseint` (sin interfaz); robot; `toJs` | Fase 2 ✔ |
 | `src/core/engines/sandbox` | iframe `allow-scripts` + protocolo `postMessage` validado; analizadores HTML/CSS (errores humanos, Rayos X, edición de declaraciones); lectura de DOM y estilos computados; runtime de JS (consola, errores, memoria, localStorage virtual, escenarios) | Fase 4 ✔ |
 | `src/core/engines/http-sim` | Express simulado: runtime autocontenido (rutas, `req`/`res`, `express.json`, consola), `ServerHost` (un Worker por servidor, sin red), revisión por casos, `withServer` | Fase 5 ✔ |
-| `src/core/engines/*` | sql, exporter | vacíos (Fases 6–7) |
+| `src/core/engines/sql`, `src/core/export` | SQLite en un Worker; .zip del proyecto | Fase 7 ✔ |
 | `src/core/errors/` | catálogo + `translateError()` (Capa 1 / Capa 2) | Fase 1 ✔ |
-| `src/stores/` | preferences, progress, workspace (ejecución paso a paso y revisión web), project (proyecto en espiral, con app.js y localStorage) + `persistence.ts` | Fase 4 ✔ |
+| `src/stores/` | preferences, progress, workspace (ejecución paso a paso y revisión web), project (proyecto en espiral, con app.js y localStorage) + profiles, creations, `pseint-runner.ts` y `server-lab.ts` (piezas del taller; el modo libre reutiliza la primera) + `persistence.ts` | Fase 8 ✔ |
+| `build/pwa.ts`, `e2e/` | `sw.js` al compilar; recorridos en Chrome | Fase 8 ✔ |
 
 ## Temas y tokens
 - `src/app/themes.ts` define temas × modo (oscuro/claro). `applyTheme()` escribe `--c-*` en `<html>`.
@@ -35,8 +36,9 @@ views/ ──> components/{ui,workspace}/ ──> stores/ (Pinia) ──> core/ 
 - Tipografía: Nunito (UI, redondeada) y JetBrains Mono (editor) auto-hospedadas vía `@fontsource-variable`; ligaduras desactivadas en todo lo monoespaciado.
 
 ## Layout del taller
-- ≥1200 px: grid de 3 columnas; separadores arrastrables (puntero) o con flechas (teclado, `role="separator"`), rango 240–560 px; los paneles laterales se colapsan a un riel de 40 px.
-- <1200 px: pestañas Misión / Editor / Laboratorio. Los tres paneles quedan montados (`v-show`) para no perder el estado del editor.
+- Escritorio (≥1100 px) alto: Lección | Editor arriba + Resultado abajo. Bajo (<800 px de alto): Editor y Resultado en pestañas; con la Lección contraída, lado a lado.
+- Tablet: pestañas Lección | Código y Resultado. Celular o tablet baja: Lección | Código | Resultado, con `ResultSummary` sobre el resultado.
+- `WorkspaceView` pide el panel con `focus`/`focusKey`: terminar → Resultado; error → Código; «Ya lo entendí» → deja el Código a mano. Todo queda montado (`v-show`).
 - El laboratorio muestra `stage.labTabs` + `escenario` si la lección tiene `robot` + `puente` si tiene `bridge`. Si hay `console` y `variables` (Etapa 1) se muestran juntas: Cajas de memoria arriba y Consola abajo (pestaña "Memoria y consola"); en el Escenario, las cajas van debajo del tablero. Cuando el programa pide un dato, la Consola pasa al frente.
 - Etapa 2: `preview` + `dom` (Rayos X: vista previa con resaltado + árbol). Etapa 3: `preview` + `box` (controles + vista previa) + `dom`.
 
@@ -88,6 +90,14 @@ views/ ──> components/{ui,workspace}/ ──> stores/ (Pinia) ──> core/ 
 - **fetch de la página**: `jsRuntime` cambia `window.fetch`; cada pedido sale como `{type:'fetch', id, request}` y vuelve con `__tcFetched(id, respuesta)` (Response con `ok`, `status`, `headers.get`, `json()`, `text()`; 8 s de límite). `SandboxHost.onFetch` lo pasa al `PageServer` (en la app, `startPageServer` = `ServerHost`; en el taller, `workspace.pageFetch`). La revisión enciende un servidor nuevo por carga y escenario y espera `idle()` tras cada paso; `Inspection.js.db` / escenario `.db` guardan la base final para `db-state`.
 - **Exportador** (`src/core/export/`): `projectBundle` arma `<slug>/public/{index.html, styles.css, app.js}` (enlaza CSS y JS que en el taller se inyectan), `server.js` (o uno mínimo con `express.static`), `package.json`, `crear-base.js` + `database.sql` (si usa better-sqlite3) y `README.md`; `makeZip` lo empaqueta.
 
+## Guardado, perfiles y uso sin internet (Fase 8)
+- `persist(ref, clave)` guarda con 250 ms de pausa y solo si el JSON cambió; `flushOnHide` guarda al ocultar la página. `loadValidated` rescata con `repair` y anota en `recovered`. `saveFailed`/`recovered` se ven en `StorageNotices.vue`.
+- `connectTabs(perfil)` + `onRemoteChange(clave)`: otra pestaña guardó → se vuelve a leer; el progreso se une (`mergeProgress`), «Mis creaciones» conserva la versión más nueva.
+- `profiles` (clave global) + `scopedKV`: perfil `main` sin prefijo, los demás `p:<id>:`. `hydrateStores` abre el activo.
+- Estado nuevo: `progress.activity` (intentos, errores, pistas), `progress.reviews` (Calentamiento), `creations`, y en preferencias `ownedItems`, `accessory`, `diplomaFrame`, `backupMark`.
+- `OUTLINE` (índice) para mapa, progreso y desbloqueo; `loadStage(id)` para las lecciones completas.
+- `sw.js` sirve todo desde la copia guardada; solo se registra en la versión compilada.
+
 ## Flujo de una ejecución
 ```
 RunControls (Ejecutar / Paso a paso / Pausar / Reiniciar / Velocidad)
@@ -97,7 +107,7 @@ RunControls (Ejecutar / Paso a paso / Pausar / Reiniciar / Velocidad)
        ├─ exec (shallowRef): status, línea activa, salida, marcos de variables, escenario, petición de Leer
        ├─ Leer → Consola muestra un formulario; submitInput() continúa (sigue solo si venía de Ejecutar)
        ├─ editar el código detiene la ejecución
-       └─ al terminar: evaluateCriteria(criteria, {runWith: runEngine(…, {inputs})}) + retos
+       └─ al terminar: evaluateCriteria(criteria, {runWith: runEngine(…, {inputs})}) + explainCriteria + retos
             → progressStore.applyRun() → unión de criterios, avance PRIMM, estrellas (una vez)
 humanError = translateError(exec.error, lesson.errorRules); Capa 2 tras 2 fallos o a pedido (nunca en Jefe)
 ```

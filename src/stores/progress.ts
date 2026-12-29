@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { nextReview } from '@/core/curriculum/review'
 import { ref } from 'vue'
 import type { Lesson } from '@/core/curriculum/schema'
 import { StudentProgressSchema, emptyProgress, type LessonProgress, type StudentProgress } from '@/core/curriculum/state-schema'
@@ -117,6 +118,12 @@ export const useProgressStore = defineStore('progress', () => {
     if (what.hint) a.hints++
   }
 
+  /** Respuesta del Calentamiento: decide cuándo volver a preguntar esta lección. */
+  function review(lessonId: string, remembered: boolean): void {
+    const all = (state.value.reviews ??= {})
+    all[lessonId] = nextReview(all[lessonId], remembered, new Date())
+  }
+
   function award(events: RunEvents): RunEvents {
     if (events.stars > 0) usePreferencesStore().addStars(events.stars)
     return events
@@ -126,5 +133,5 @@ export const useProgressStore = defineStore('progress', () => {
     state.value = structuredClone(next)
   }
 
-  return { state, hydrate, view, predict, skipPredict, tutorSkipPredict, finishInvestigate, applyRun, log, replace }
+  return { state, hydrate, view, predict, skipPredict, tutorSkipPredict, finishInvestigate, applyRun, log, review, replace }
 })

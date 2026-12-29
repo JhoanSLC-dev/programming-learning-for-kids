@@ -19,6 +19,12 @@ describe('arquitectura', () => {
     expect(offenders).toEqual([])
   })
 
+  it('la app no arrastra el currículo completo: solo su índice y la etapa abierta', () => {
+    const vue = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? vue(join(dir, n)) : n.endsWith('.vue') ? [join(dir, n)] : []))
+    const offenders = [...tsFiles('src'), ...vue('src')].filter((f) => /from\s+['"]@\/data\/stages['"]/.test(readFileSync(f, 'utf8')))
+    expect(offenders).toEqual([])
+  })
+
   it('el código de la app no usa eval ni new Function', () => {
     const files = [...tsFiles('src')]
     const offenders = files.filter((f) => /\beval\s*\(|new\s+Function\s*\(/.test(readFileSync(f, 'utf8')))

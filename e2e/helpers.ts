@@ -27,3 +27,28 @@ export async function expectInView(page: Page, target: Locator): Promise<void> {
   expect(box!.y).toBeGreaterThanOrEqual(0)
   expect(box!.y + Math.min(box!.height, 40)).toBeLessThanOrEqual(size.height)
 }
+/** Panel para personas adultas: resuelve la multiplicación. */
+export async function openAdults(page: Page): Promise<void> {
+  await page.goto('/#/adultos')
+  const [, a, b] = /(\d+) × (\d+)/.exec(await page.getByText(/cuánto es/).innerText())!
+  await page.getByLabel(/cuánto es/).fill(String(Number(a) * Number(b)))
+  await page.getByRole('button', { name: 'Entrar' }).click()
+}
+/** Escribe directamente en el almacén de la app (y recarga para que lo lea). */
+export async function seed(page: Page, entries: Record<string, unknown>): Promise<void> {
+  await page.waitForTimeout(400) // deja terminar el guardado en curso
+  await page.evaluate(
+    (data) =>
+      new Promise<void>((done) => {
+        const open = indexedDB.open('taller-codigo')
+        open.onsuccess = () => {
+          const tx = open.result.transaction('kv', 'readwrite')
+          for (const [k, v] of Object.entries(data)) tx.objectStore('kv').put(v, k)
+          tx.oncomplete = () => done()
+        }
+      }),
+    entries,
+  )
+  await page.reload()
+}
+export const lessonDone = (completedAt: string) => ({ baseDone: true, criteriaMet: [], challengesDone: [], primm: { step: 'done', predictionId: null }, completedAt })

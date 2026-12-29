@@ -14,7 +14,13 @@
 | 5.1 | "Aprende primero" a fondo: tarjetas con pieza por pieza, ejemplo → así se ve en pantalla (verificado), cuidado / así sí y consejo; reescritas las 118 lecciones de las Etapas 1–5 | ✔ |
 | 6 | Motor SQL (sql.js en Worker) + Etapa 6 Bases de datos (14 lecciones base + 4 extra: SELECT, WHERE, ORDER BY, COUNT, INSERT, UPDATE, DELETE, CREATE TABLE, JOIN), laboratorio Tablas y tarjetas «¿Y en MySQL?» | ✔ |
 | 7 | Etapa 7 Full-Stack (12 lecciones base + 4 extra: API con base de datos, fetch, envío, validación, estados de carga, pruebas de humo, Jefe = API del proyecto), better-sqlite3 simulado, puente fetch página → servidor, exportador .zip, pulido y auditoría | ✔ |
-| 8 | (Opcional) backend Node + Express + MySQL | — |
+| 8.0 | Guardado seguro: rescate de datos dañados campo a campo (con copia y aviso), pestañas sincronizadas, aviso si falla el guardado; opciones de Adivina mezcladas; ciclos sin llaves protegidos | ✔ |
+| 8.1 | Resultado siempre a la vista (pestañas en portátiles bajos y celulares, cambio automático), mapa con etapas plegables, guía desde arriba, color de etapa en controles, modo de color automático | ✔ |
+| 8.2 | Cada objetivo sin lograr explica qué se probó y qué pasó; primera pista automática al atascarse; registro de intentos | ✔ |
+| 8.3 | Bienvenida, perfiles, recordatorio de respaldo, uso sin internet (PWA), carga por etapa, respaldo v5 | ✔ |
+| 8.4 | Tuerca (mascota), tienda ampliada, diplomas, vista del proyecto, lectura en voz alta | ✔ |
+| 8.5 | Calentamiento (repaso espaciado), modo libre, panel para personas adultas, 7 retos de SQL, primeras lecciones más ligeras, almacén del taller en piezas, recorridos en Chrome (`npm run e2e`) | ✔ |
+| 9 | (Opcional) backend Node + Express + MySQL | — |
 
 ## Decisiones
 - **CodeMirror 6** sobre Monaco: peso y soporte en tablets.
@@ -34,7 +40,7 @@
 - **Criterios de estilo**: `style` (computado en el iframe) solo para propiedades que el alumno escribe (los valores por defecto cambian entre navegadores y jsdom); `css-rule` lee el CSS escrito (para `@media`, que no se ve con el ancho de revisión). Las 23 soluciones se comprobaron también en Chrome con el iframe real.
 - **Sin cierre automático de etiquetas** en el editor: cerrar lo que abres es parte de lo que se aprende.
 - **Imágenes de muestra locales** (`public/img/*.svg`): funcionan sin conexión dentro del sandbox.
-- **Rediseño infantil (3.5)**: la Etapa 1 se reordenó en 4 bloques (Primeras palabras: Escribir/Leer → Cajas de memoria → Tomar decisiones → Repetir acciones); Leer va antes de las variables y su guía presenta la caja. Los ids de lección no cambiaron, así que el progreso guardado sigue valiendo.
+- **Rediseño infantil (3.5)**: la Etapa 1 se reordenó en 4 bloques (Primeras palabras: Escribir/Leer → Cajas de memoria → Tomar decisiones → Repetir acciones); (entonces Leer iba antes de las variables; desde la 4.5 va al final de Cajas de memoria). Los ids de lección no cambiaron, así que el progreso guardado sigue valiendo.
 - **Andamiaje automático por lección**: el nivel lo fija la lección; el control manual quedó en Opciones → "Nivel de ayuda (para tutores)". Cambiarlo por paso borraría de la vista el código del alumno.
 - **"Aprende primero" visto = estado de sesión**: no cambia la forma del estado persistido (sin migración). `tutorMode` usa `.default(false)` igual que `runSpeed`.
 - **Consola al volver**: la última ejecución terminada se recuerda por lección durante la sesión; tras recargar, una lección lograda ofrece "Ver la salida otra vez".
@@ -89,3 +95,15 @@
 - Sin cambios de forma en el estado guardado (`server.js` cabe en `files`): sin migración.
 - En tests, jsdom no avisa `unhandledrejection`: `tests/helpers/web.ts` lo reenvía a la página (como el navegador) y Vitest ignora esos rechazos ya entregados.
 
+### Fase 8
+- **Rescatar en vez de descartar** (`repair.ts`): antes, un solo campo inválido borraba todo el progreso en silencio. Ahora se conserva lo sano, el original queda en `danado:<clave>` y se avisa.
+- **Escribir solo si cambió**: abrir la app no reescribe nada; las otras pestañas del mismo perfil reciben un aviso (BroadcastChannel) y el progreso se **une**, nunca se pisa.
+- **`transaction.commit()` explícito** en IndexedDB: sin él, recargar en los primeros 250 ms tras lograr una lección perdía esa escritura.
+- **El primer perfil usa las claves de siempre** (sin prefijo): quien ya tenía progreso no migra nada. Cambiar de perfil recarga la app.
+- **Explicaciones sin regalar la solución** (`explain.ts`): describen lo observado («Probé respondiendo «Ana»… Esperaba ver…»). También en el Jefe, porque es comportamiento y no una pista.
+- **La posición de la respuesta en Adivina** se decide al mostrarla (mezcla estable por lección): el currículo puede seguir escribiendo la correcta primero.
+- **Service worker propio** (~20 líneas, `build/pwa.ts`), sin `skipWaiting`: una versión nueva entra al cerrar todas las pestañas, para no mezclar archivos a mitad de una lección.
+- **Índice del currículo generado** (`outline.json`): el mapa ya no descarga las 152 lecciones (paquete inicial 840 → ~435 kB). Un test falla si queda desactualizado.
+- **Voz solo del propio equipo** (`localService`): el texto no sale del navegador; sin voz en español, el botón no aparece.
+- **El diploma pide todas las lecciones base**: abrirlas o vencer al Jefe con el Modo tutor no basta.
+- **Playwright con el Chrome instalado** (`channel: 'chrome'`): no descarga navegadores.

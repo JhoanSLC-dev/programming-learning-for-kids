@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectInView, predict, welcome, writeCode } from './helpers'
+import { expectInView, lessonDone, openAdults, predict, seed, welcome, writeCode } from './helpers'
 
 const HOLA = 'Algoritmo Saludo\n    Escribir "¡Hola, soy Sol!"\n    Escribir "Me gusta la pizza"\nFinAlgoritmo'
 
@@ -31,10 +31,9 @@ for (const [name, viewport] of [['portátil pequeño', { width: 1366, height: 65
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
   })
 
-/** Abre una lección en Modo tutor, ya en el editor, y ejecuta. */
 test('los cuatro motores responden: página, servidor, SQL y página con servidor', async ({ page }) => {
   await welcome(page, 'Profe', 'map')
-  await page.goto('/#/ajustes')
+  await openAdults(page)
   await page.getByLabel(/Modo tutor/).check()
   await page.getByLabel(/Saltar el paso/).check()
   const open = async (id: string): Promise<void> => {
@@ -72,4 +71,47 @@ test('dos personas en el mismo equipo no mezclan su progreso', async ({ page }) 
   await page.getByLabel('Perfil de Leo: cambiar de persona').click()
   await page.getByRole('button', { name: 'Soy Sol' }).click()
   await expect(page.getByLabel('Perfil de Sol: cambiar de persona')).toBeVisible()
+})
+
+test('modo libre: un programa que pregunta y una página con JavaScript', async ({ page }) => {
+  await welcome(page, 'Sol', 'map')
+  await page.goto('/#/libre')
+  await expect(page.getByRole('button', { name: 'Nueva página web' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Nuevo programa' }).click()
+  await writeCode(page, 'Algoritmo Eco\n    Escribir "¿Quién eres?"\n    Leer nombre\n    Escribir "Hola, ", nombre\nFinAlgoritmo')
+  await page.getByRole('button', { name: 'Ejecutar' }).click()
+  await page.getByLabel(/El programa pide/).fill('Ana')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Hola, Ana')).toBeVisible()
+  await openAdults(page)
+  await page.getByLabel(/Modo tutor/).check()
+  await page.goto('/#/libre')
+  await page.getByRole('button', { name: 'Nueva página web' }).click()
+  await page.getByRole('tab', { name: 'app.js' }).click()
+  await writeCode(page, 'document.querySelector("h1").textContent = "Cambiado"')
+  await expect(page.frameLocator('iframe').first().locator('h1')).toHaveText('Cambiado')
+  await page.goto('/#/libre')
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(2)
+})
+
+test('Calentamiento: tres preguntas de lecciones antiguas y no vuelven el mismo día', async ({ page }) => {
+  await welcome(page, 'Sol', 'map')
+  const lessons = Object.fromEntries(['p1-hola', 'p1-lineas', 'p1-comas'].map((id) => [id, lessonDone('2026-01-01T10:00:00.000Z')]))
+  await seed(page, { progress: { lessons } })
+  await page.getByRole('link', { name: /Calentamiento/ }).click()
+  for (let i = 0; i < 3; i++) {
+    await page.locator('main button[aria-disabled]').first().click()
+    await page.getByRole('button', { name: /Siguiente|Terminar/ }).click()
+  }
+  await expect(page.getByText('¡Calentamiento terminado!')).toBeVisible()
+  await page.getByRole('link', { name: 'Volver al mapa' }).click()
+  await expect(page.getByRole('link', { name: /Calentamiento/ })).toHaveCount(0)
+})
+
+test('datos dañados: se rescata el progreso y se avisa', async ({ page }) => {
+  await welcome(page, 'Sol', 'map')
+  const ok = lessonDone('2026-01-01T10:00:00.000Z')
+  await seed(page, { progress: { lessons: { 'p1-hola': ok, 'p1-lineas': { ...ok, primm: { step: 'raro', predictionId: null } } } } })
+  await expect(page.getByText(/estaba dañada/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Unir frases con comas')
 })

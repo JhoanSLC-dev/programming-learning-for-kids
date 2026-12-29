@@ -17,7 +17,7 @@ Revisadas con niños reales tras la Fase 3. Toda pantalla nueva del alumno debe 
 - **Práctica en 2 columnas** (Pruébalo, Cámbialo, Tu turno, `WorkspaceLayout.vue`): **Lección** (~42 %, mín. 380 px; paso actual en grande, recordatorio plegable de la guía + "Ver guía completa", objetivos con barra, retos y "Siguiente lección", botón **Ampliar editor**) | **Taller** (Editor arriba ~55 %, Resultado abajo ~45 %).
 - Al llegar desde Adivina: aviso amable ("¡Acertaste!" / "Pasó otra cosa, ¡y así se aprende!") y el Resultado se resalta un momento.
 - **Cajas de memoria** solo si el programa usa variables (`Definir`, `<-`, `Leer`) o la ejecución creó alguna (`showsMemory`), junto a la Conversación.
-- Tablet/móvil (<1100 px): pestañas **Lección | Código y Resultado**.
+- El **Resultado nunca queda fuera de la pantalla**: portátil bajo (<800 px de alto) → pestañas Código | Resultado junto a la Lección; tablet → Lección | Código y Resultado; celular → Lección | Código | Resultado. Al ejecutar se muestra solo el panel que toca, con un resumen de qué falta.
 - La lógica de modo vive en `src/core/curriculum/workspace-mode.ts` (probada en `tests/workspace-mode.test.ts`).
 
 ## Celulares (360–430 px, táctil)
@@ -55,8 +55,8 @@ Revisadas con niños reales tras la Fase 3. Toda pantalla nueva del alumno debe 
 - Ancho de escritorio (`max-w-6xl`). Arriba, **Continúa tu misión**: lección actual, progreso de la etapa, **Seguir aprendiendo** y acceso al proyecto (Mi Catálogo; deshabilitado con `title` hasta la Etapa 2).
 - Etapas 1–6 en bloques temáticos (3–9 pasos) con su color, ilustración (`ModuleArt.vue`), barra propia y **camino de nodos**: lección = círculo del color de la etapa, práctica extra = estrella opcional, misión de rescate = bicho coral, Jefe = tarjeta ámbar con corona.
 - Cerradas: solo candado (motivo en `title` y para lectores de pantalla); el texto "Se abre al lograr…" se ve únicamente en la primera lección cerrada de cada etapa.
-- Etapas 5–7: riel compacto **Próximas etapas en tu camino** con su frase puente.
-- **Modo tutor** (Ajustes → Para familias y docentes) abre todas las lecciones; dentro, **Saltar el paso «1. Adivina»** (`tutorSkipPredict`) empieza en Pruébalo. No cambia el progreso logrado.
+- Solo está abierta la etapa en curso; las demás se pliegan a una fila con su avance («Ver lecciones»).
+- **Modo tutor** (Ajustes → Para familias y docentes, tras una multiplicación para no entrar sin querer) abre todas las lecciones; dentro, **Saltar el paso «1. Adivina»** (`tutorSkipPredict`) empieza en Pruébalo. No cambia el progreso logrado.
 
 ## Bases de datos (Etapa 6)
 - El laboratorio se llama **Tablas** (sin jerga): arriba, lo que devolvió cada instrucción («Línea 2: agregó 1 fila»); abajo, **Así quedaron tus tablas**, con filas **nueva** (verde), **cambió** (amarillo, dato nuevo en negrita) y **borrada** (tachada). Los valores vacíos dicen «vacío».
@@ -70,3 +70,11 @@ Revisadas con niños reales tras la Fase 3. Toda pantalla nueva del alumno debe 
 - Los errores de `fetch` también pasan por el Traductor (dirección que no es tu servidor, cuerpo leído dos veces, `.json()` de algo que no es JSON).
 - **Mi progreso** tiene «Descargar mi proyecto (.zip)» con un README en español para abrirlo en casa con ayuda de una persona adulta; sin proyecto elegido, el botón está desactivado y explica cuándo llega.
 
+## Acompañar sin castigar (Fase 8)
+- **Tuerca** (`RobotTuerca.vue`): saluda, celebra y piensa contigo en la Lupa. Es decorativo; lo que importa siempre va en texto.
+- **Qué falta** va debajo de cada objetivo ya pedido: qué se probó, qué se esperaba y qué apareció. Al editar desaparece.
+- Tras dos revisiones sin errores y sin avances llega sola la primera pista (nunca en el Jefe).
+- **Calentamiento**: 3 preguntas de lecciones logradas. Olvidar no quita nada, solo la acerca. Sin estrellas ni rachas.
+- **Mis creaciones** (`/libre`): sin objetivos. Cada lenguaje se abre al llegar a su etapa y los bloques son los de lecciones logradas.
+- **Escuchar**: lee la guía, el objetivo y los errores con la voz del equipo.
+- **Informe para personas adultas** (`/adultos`): habla de esfuerzo («dónde insistió más»), nunca de notas.

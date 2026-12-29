@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowRight, Bug, Check, ChevronDown, Crown, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
+import { ArrowRight, Bug, Check, ChevronDown, Crown, Flame, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
 import StageIcon from '@/components/ui/StageIcon.vue'
 import BackupReminder from '@/components/ui/BackupReminder.vue'
 import RobotTuerca from '@/components/ui/RobotTuerca.vue'
 import ModuleArt from '@/components/ui/ModuleArt.vue'
 import { OUTLINE as STAGES } from '@/data/stages/outline'
 import { baseLessons, isBaseLesson, isLessonDone, isLessonUnlocked, isStageUnlocked } from '@/core/curriculum/mastery'
+import { WARMUP_SIZE, dueReviews } from '@/core/curriculum/review'
 import type { StageModule } from '@/core/curriculum/schema'
 import type { LessonOutline as Lesson, StageOutline as Stage } from '@/core/curriculum/outline'
 import { useProgressStore } from '@/stores/progress'
@@ -18,6 +19,7 @@ const prefs = usePreferencesStore()
 const project = useProjectStore()
 const tutor = computed(() => prefs.prefs.tutorMode)
 
+const warmup = Math.min(dueReviews(STAGES, progress.state, new Date()).length, WARMUP_SIZE)
 const built = STAGES.filter((s) => s.lessons.length > 0)
 const upcoming = STAGES.filter((s) => s.lessons.length === 0)
 
@@ -59,6 +61,11 @@ function lockReason(stage: Stage, lesson: Lesson): string {
 <template>
   <div class="mx-auto max-w-6xl px-4 py-8 sm:py-10">
     <BackupReminder />
+    <RouterLink v-if="warmup" to="/repaso" class="tc-card mb-6 flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 hover:border-accent">
+      <Flame class="size-6 shrink-0 text-warning" aria-hidden="true" />
+      <span class="min-w-0 flex-1"><strong class="block">Calentamiento</strong><span class="text-sm text-muted">{{ warmup === 1 ? '1 pregunta' : `${warmup} preguntas` }} de lo que ya sabes, para no olvidarlo.</span></span>
+      <ArrowRight class="size-5 shrink-0 text-accent" aria-hidden="true" />
+    </RouterLink>
     <!-- Continúa tu misión -->
     <section
       v-if="current"
@@ -113,7 +120,7 @@ function lockReason(stage: Stage, lesson: Lesson): string {
         <RobotTuerca class="w-28" mood="fiesta" />
         <div class="min-w-0 flex-1">
           <h1 class="text-3xl font-extrabold">¡Terminaste las siete etapas!</h1>
-          <p class="mt-2 text-muted">Ya sabes crear una página, un servidor y una base de datos. Llévate tu diploma, inventa algo propio o prueba las prácticas extra que te falten.</p>
+          <p class="mt-2 text-muted">Ya sabes crear una página, un servidor y una base de datos. Llévate tu diploma, <RouterLink to="/libre" class="text-accent underline">inventa algo propio</RouterLink> o prueba las prácticas extra que te falten.</p>
           <RouterLink to="/diploma/curso" class="tc-press mt-3 inline-flex h-12 items-center rounded-xl bg-accent px-6 font-extrabold text-accent-fg">Ver mi diploma</RouterLink>
         </div>
       </div>
