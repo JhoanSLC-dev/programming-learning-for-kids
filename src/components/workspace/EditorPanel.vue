@@ -66,7 +66,7 @@ const confirmReset = ref(false)
         />
         <EditorOptions v-model:level="level" :levels="levels" :show-speed="language === 'pseint' && !speedVisible" :can-reset="canReset" @reset="confirmReset = true" />
       </div>
-      <p v-if="runBlockedReason" class="border-b border-border bg-accent/10 px-3 py-2 text-sm font-medium text-accent">{{ runBlockedReason }}</p>
+      <p v-if="runBlockedReason" class="border-b border-border bg-stage-soft px-3 py-2 text-sm font-medium text-stage">{{ runBlockedReason }}</p>
       <div v-if="files && files.length > 1" class="flex items-center gap-1 border-b border-border px-2 pt-1.5" role="tablist" aria-label="Archivos">
         <button
           v-for="f in files"
@@ -104,7 +104,7 @@ const confirmReset = ref(false)
     </div>
 
     <BaseModal v-model="confirmReset" title="¿Volver al código inicial?">
-      <p class="text-sm text-muted">Tu código de este nivel se reemplazará por el original. Tu progreso y los criterios logrados se conservan.</p>
+      <p class="text-sm text-muted">Tu código de este nivel se reemplazará por el original. Tu progreso y los objetivos logrados se conservan.</p>
       <template #footer>
         <BaseButton variant="ghost" @click="confirmReset = false">Cancelar</BaseButton>
         <BaseButton variant="primary" @click="(emit('reset'), (confirmReset = false))">Volver al inicial</BaseButton>

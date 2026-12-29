@@ -2,7 +2,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Globe, LayoutList, Lock } from 'lucide-vue-next'
-import WorkspaceLayout from '@/components/workspace/WorkspaceLayout.vue'
+import WorkspaceLayout, { type Focus } from '@/components/workspace/WorkspaceLayout.vue'
+import ResultSummary from '@/components/workspace/ResultSummary.vue'
 import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
 import MissionPanel from '@/components/workspace/MissionPanel.vue'
 import PredictStage from '@/components/workspace/PredictStage.vue'
@@ -16,7 +17,7 @@ import type { WebLab } from '@/components/workspace/LabPanel.vue'
 import type { LineMark } from '@/components/workspace/CodeEditor.vue'
 import { STAGES } from '@/data/stages'
 import { findLesson, isLessonUnlocked, nextBaseLesson } from '@/core/curriculum/mastery'
-import { canBypassStage, showsMemory, workspaceMode } from '@/core/curriculum/workspace-mode'
+import { canBypassStage, practiceStarted, showsMemory, workspaceMode } from '@/core/curriculum/workspace-mode'
 import type { LabTab } from '@/core/curriculum/schema'
 import { KEYWORDS_DISPLAY, normalize } from '@/core/engines/pseint'
 import { topLevelNames } from '@/core/engines/sandbox'
@@ -66,7 +67,7 @@ watch(
     justPredicted.value = false
   },
 )
-const guidePending = computed(() => !!lesson.value?.conceptCards?.length && !ws.guideSeen.includes(lesson.value.id) && !lp.value?.baseDone)
+const guidePending = computed(() => !!lesson.value?.conceptCards?.length && !ws.guideSeen.includes(lesson.value.id) && !lp.value?.baseDone && !(lp.value && practiceStarted(!!lesson.value.primm, lp.value)))
 const mode = computed(() =>
   workspaceMode({ hasPredict: !!lesson.value?.primm, step: lp.value?.primm.step ?? 'done', guidePending: guidePending.value, bypass: bypass.value }),
 )
@@ -82,10 +83,30 @@ async function onPredict(optionId: string): Promise<void> {
   clearTimeout(highlightTimer)
   highlightTimer = setTimeout(() => (justPredicted.value = false), 2500)
 }
+function onInvestigated(): void {
+  if (!lesson.value) return
+  ws.lastEvents = progress.finishInvestigate(lesson.value)
+  look('ready')
+}
 function goToEditor(): void {
   ws.markGuideSeen()
   bypass.value = true
 }
+/** Con paneles en pestañas: al terminar se ve el Resultado; si hay un error, el Código con su Lupa. */
+const focus = ref<Focus | null>(null)
+const focusKey = ref(0)
+function look(p: Focus): void {
+  focus.value = p
+  focusKey.value++
+}
+watch(
+  () => [lesson.value?.id, ws.exec] as const,
+  ([id, e], [prevId]) => {
+    if (id !== prevId) return look('lesson')
+    if (e?.status === 'done' || e?.status === 'waiting-input') look('result')
+    else if (e?.status === 'error') look('editor')
+  },
+)
 /** Etapa 1: Cajas de memoria solo con variables. */
 const memoryVisible = computed(() => language.value === 'pseint' && showsMemory(ws.code, ws.exec?.frames ?? null))
 
@@ -237,7 +258,10 @@ const completions = computed(() => {
       @predict="onPredict"
       @bypass="goToEditor()"
     />
-    <WorkspaceLayout v-else class="min-h-0 flex-1">
+    <WorkspaceLayout v-else class="min-h-0 flex-1" :focus="focus" :focus-key="focusKey">
+      <template #summary="{ back, backLabel }">
+        <ResultSummary v-if="ws.exec" :lesson="lesson" :progress="lp" :next="nextLinks.next" :back-label="backLabel" @back="back()" />
+      </template>
       <template #lesson="{ collapsible, collapse }">
         <MissionPanel
           :lesson="lesson"
@@ -249,7 +273,7 @@ const completions = computed(() => {
           @collapse="collapse"
           @predict="onPredict"
           @skip="progress.skipPredict(lesson)"
-          @investigated="ws.lastEvents = progress.finishInvestigate(lesson)"
+          @investigated="onInvestigated"
         />
       </template>
       <template #editor>
@@ -299,7 +323,7 @@ const completions = computed(() => {
           :code="ws.code"
           :robot="lesson.robot ?? null"
           :web="webLab"
-          :preview-blocked="runBlockedReason ? 'Guarda tu predicción en la Misión para ver la vista previa.' : null"
+          :preview-blocked="runBlockedReason ? 'Guarda tu predicción en la Lección para ver la vista previa.' : null"
           :editor-line="editorLine"
           :lesson-done="lp.baseDone"
           :bubbles="bubbles"

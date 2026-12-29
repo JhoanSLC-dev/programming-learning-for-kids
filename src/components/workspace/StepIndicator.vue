@@ -22,7 +22,7 @@ const index = computed(() => (props.current === 'done' ? STEPS.length : STEPS.fi
       v-for="(step, i) in STEPS"
       :key="step.label"
       class="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs"
-      :class="[i === index ? 'bg-accent font-semibold text-accent-fg' : i < index ? 'text-success' : 'text-muted', i !== index && 'max-md:hidden']"
+      :class="[i === index ? 'bg-stage font-semibold text-stage-on' : i < index ? 'text-success' : 'text-muted', i !== index && 'max-md:hidden']"
       :aria-current="i === index ? 'step' : undefined"
     >
       <component :is="i < index ? CircleCheck : i === index ? CircleDot : Circle" class="size-3.5" aria-hidden="true" />

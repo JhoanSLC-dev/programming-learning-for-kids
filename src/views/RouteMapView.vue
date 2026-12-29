@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { ArrowRight, Bug, Check, Crown, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { ArrowRight, Bug, Check, ChevronDown, Crown, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
 import StageIcon from '@/components/ui/StageIcon.vue'
 import ModuleArt from '@/components/ui/ModuleArt.vue'
 import { STAGES } from '@/data/stages'
@@ -37,6 +37,9 @@ const current = computed(() => {
   return null
 })
 const currentModule = computed(() => current.value && groupsOf(current.value.stage).find((g) => g.module.lessonIds.includes(current.value!.lesson.id)))
+/** Solo se ve abierta la etapa en curso; las demás se abren con un toque. */
+const toggled = ref<Record<string, boolean>>({})
+const expanded = (s: Stage): boolean => toggled.value[s.id] ?? s.id === current.value?.stage.id
 /** Solo la primera lección cerrada de cada etapa dice qué falta; las demás muestran el candado (y el motivo al pasar el mouse). */
 const firstLocked = computed(() => new Set(built.map((s) => baseLessons(s).find((l) => !unlocked(l.id))?.id).filter(Boolean)))
 /** Acceso al proyecto en espiral: la última lección del proyecto que ya está abierta. */
@@ -111,8 +114,8 @@ function lockReason(stage: Stage, lesson: Lesson): string {
     </p>
 
     <!-- Etapas construidas -->
-    <article v-for="stage in built" :key="stage.id" class="mb-12" :class="`stage-${stage.theme}`" :aria-labelledby="`etapa-${stage.id}`">
-      <header class="mb-4 flex flex-wrap items-center gap-4">
+    <article v-for="stage in built" :key="stage.id" :class="[`stage-${stage.theme}`, expanded(stage) ? 'mb-12' : 'mb-4']" :aria-labelledby="`etapa-${stage.id}`">
+      <header class="mb-4 flex flex-wrap items-center gap-4" :class="expanded(stage) ? '' : 'tc-card rounded-2xl border border-border bg-surface p-4'">
         <div class="grid size-14 shrink-0 place-items-center rounded-2xl bg-stage text-stage-on">
           <StageIcon :name="stage.icon" class="size-7" />
         </div>
@@ -130,9 +133,18 @@ function lockReason(stage: Stage, lesson: Lesson): string {
             <div class="h-full rounded-full bg-stage transition-all" :style="{ width: `${pct(stage.lessons)}%` }" />
           </div>
         </div>
+        <button
+          class="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold hover:border-stage max-sm:w-full max-sm:justify-center"
+          :aria-expanded="expanded(stage)"
+          :aria-controls="`lecciones-${stage.id}`"
+          @click="toggled[stage.id] = !expanded(stage)"
+        >
+          {{ expanded(stage) ? 'Ocultar' : 'Ver lecciones' }}<span class="sr-only"> de {{ stage.tech }}</span>
+          <ChevronDown class="size-4 transition" :class="expanded(stage) ? 'rotate-180' : ''" aria-hidden="true" />
+        </button>
       </header>
 
-      <div class="grid gap-4 lg:grid-cols-2">
+      <div v-if="expanded(stage)" :id="`lecciones-${stage.id}`" class="grid gap-4 lg:grid-cols-2">
         <section v-for="g in groupsOf(stage)" :key="g.module.id" class="tc-card rounded-2xl border border-border bg-surface p-4" :aria-label="g.module.title">
           <header class="mb-3 flex items-center gap-3">
             <ModuleArt :art="g.module.art" class="h-14 w-32 shrink-0 rounded-xl bg-stage-soft" />

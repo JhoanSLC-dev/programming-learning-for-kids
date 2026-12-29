@@ -14,25 +14,25 @@ const active = computed(() => props.exec !== null && (props.exec.status === 'pau
 const status = computed(() => {
   const e = props.exec
   if (props.mode === 'server') {
-    if (props.checking) return { text: 'Encendiendo y probando tu servidor…', tone: 'text-accent' }
+    if (props.checking) return { text: 'Encendiendo y probando tu servidor…', tone: 'text-stage' }
     if (!e) return null
     return e.error ? { text: 'Hay un error que revisar', tone: 'text-danger' } : { text: 'Servidor revisado: mira los objetivos en la Lección', tone: 'text-success' }
   }
   if (props.mode === 'sql') {
-    if (props.checking) return { text: 'Ejecutando tus consultas…', tone: 'text-accent' }
+    if (props.checking) return { text: 'Ejecutando tus consultas…', tone: 'text-stage' }
     if (!e) return null
     return e.error ? { text: 'Hay un error que revisar', tone: 'text-danger' } : { text: 'Listo: mira tus tablas en el Resultado', tone: 'text-success' }
   }
   if (props.mode === 'check') {
-    if (props.checking) return { text: 'Revisando tu página…', tone: 'text-accent' }
+    if (props.checking) return { text: 'Revisando tu página…', tone: 'text-stage' }
     if (!e) return null
-    return e.error ? { text: 'Hay un error que revisar', tone: 'text-danger' } : { text: 'Revisada: mira los criterios en la Misión', tone: 'text-success' }
+    return e.error ? { text: 'Hay un error que revisar', tone: 'text-danger' } : { text: 'Revisada: mira los objetivos en la Lección', tone: 'text-success' }
   }
   if (!e) return null
   if (e.status === 'waiting-input') return { text: 'Esperando tu respuesta en la consola', tone: 'text-info' }
   if (e.status === 'done') return { text: 'Terminó', tone: 'text-success' }
   if (e.status === 'error') return { text: 'Se detuvo por un error', tone: 'text-danger' }
-  if (e.playing) return { text: `Ejecutando línea ${e.line ?? ''}`, tone: 'text-accent' }
+  if (e.playing) return { text: `Ejecutando línea ${e.line ?? ''}`, tone: 'text-stage' }
   return { text: `En pausa antes de la línea ${e.line ?? ''}`, tone: 'text-muted' }
 })
 </script>
@@ -41,18 +41,18 @@ const status = computed(() => {
   <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
     <BaseButton
       v-if="mode === 'check'"
-      :variant="blockedReason ? 'secondary' : 'primary'"
+      :variant="blockedReason ? 'secondary' : 'stage'"
       size="sm"
       :icon="ScanSearch"
       :disabled="blockedReason !== null || checking"
-      :title="blockedReason ?? 'Revisar los criterios de tu página'"
+      :title="blockedReason ?? 'Revisar los objetivos de tu página'"
       @click="emit('play')"
     >
       Revisar
     </BaseButton>
     <BaseButton
       v-else-if="mode === 'server' || mode === 'sql'"
-      :variant="blockedReason ? 'secondary' : 'primary'"
+      :variant="blockedReason ? 'secondary' : 'stage'"
       size="sm"
       :icon="Play"
       :disabled="blockedReason !== null || checking"
@@ -63,7 +63,7 @@ const status = computed(() => {
     </BaseButton>
     <BaseButton
       v-else-if="exec?.playing"
-      variant="primary"
+      variant="stage"
       size="sm"
       :icon="Pause"
       @click="emit('pause')"
@@ -72,7 +72,7 @@ const status = computed(() => {
     </BaseButton>
     <BaseButton
       v-else
-      :variant="blockedReason ? 'secondary' : 'primary'"
+      :variant="blockedReason ? 'secondary' : 'stage'"
       size="sm"
       :icon="Play"
       :disabled="blockedReason !== null"

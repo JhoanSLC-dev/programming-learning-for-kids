@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowRight, BookOpen, Check, Code2, Sparkles, Target } from 'lucide-vue-next'
 import ConceptGuide from './ConceptGuide.vue'
 import SqlGrid from './SqlGrid.vue'
@@ -37,6 +37,11 @@ watch(
     choice.value = null
   },
 )
+const scroller = ref<HTMLElement>()
+watch([tab, () => props.lesson.id], async () => {
+  await nextTick()
+  if (scroller.value) scroller.value.scrollTop = 0
+})
 const lines = computed(() => props.code.replace(/\s+$/, '').split('\n'))
 
 function guideFinished(): void {
@@ -55,7 +60,7 @@ function onOptionKey(e: KeyboardEvent, i: number): void {
 </script>
 
 <template>
-  <div class="h-full overflow-y-auto px-4 py-6 sm:py-10">
+  <div ref="scroller" class="h-full overflow-y-auto px-4 py-6 sm:py-10">
     <article class="tc-card mx-auto max-w-4xl rounded-3xl border-2 border-stage/30 bg-surface p-5 text-[1.05rem] sm:p-8" aria-labelledby="escenario-titulo">
       <header class="space-y-2">
         <p class="text-sm font-bold text-stage">{{ stageLabel }}</p>

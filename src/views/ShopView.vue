@@ -3,9 +3,11 @@ import { Check, Star } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import { THEMES } from '@/app/themes'
+import { useColorMode } from '@/composables/useColorMode'
 import { usePreferencesStore } from '@/stores/preferences'
 
 const store = usePreferencesStore()
+const mode = useColorMode()
 </script>
 
 <template>
@@ -13,7 +15,7 @@ const store = usePreferencesStore()
     <div class="flex flex-wrap items-end gap-4">
       <div>
         <h1 class="text-2xl font-bold">Tienda de temas</h1>
-        <p class="mt-1 text-muted">Personaliza tu taller con las estrellas que ganas al completar criterios y retos.</p>
+        <p class="mt-1 text-muted">Personaliza tu taller con las estrellas que ganas al completar objetivos y retos.</p>
       </div>
       <p class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 font-semibold">
         <Star class="size-4 text-warning" aria-hidden="true" />{{ store.prefs.stars }} estrellas
@@ -24,12 +26,12 @@ const store = usePreferencesStore()
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <article v-for="theme in THEMES" :key="theme.id" class="overflow-hidden rounded-[var(--radius-panel)] border border-border bg-surface">
         <!-- Muestra de la paleta en el modo de color actual -->
-        <div class="flex h-24 gap-2 p-4" :style="{ background: theme.palettes[store.prefs.colorMode].bg }" aria-hidden="true">
-          <div class="flex-1 rounded-lg p-2" :style="{ background: theme.palettes[store.prefs.colorMode].surface }">
-            <div class="h-2 w-2/3 rounded" :style="{ background: theme.palettes[store.prefs.colorMode].text }" />
-            <div class="mt-2 h-2 w-1/2 rounded" :style="{ background: theme.palettes[store.prefs.colorMode].muted }" />
+        <div class="flex h-24 gap-2 p-4" :style="{ background: theme.palettes[mode].bg }" aria-hidden="true">
+          <div class="flex-1 rounded-lg p-2" :style="{ background: theme.palettes[mode].surface }">
+            <div class="h-2 w-2/3 rounded" :style="{ background: theme.palettes[mode].text }" />
+            <div class="mt-2 h-2 w-1/2 rounded" :style="{ background: theme.palettes[mode].muted }" />
           </div>
-          <div class="w-10 rounded-lg" :style="{ background: theme.palettes[store.prefs.colorMode].accent }" />
+          <div class="w-10 rounded-lg" :style="{ background: theme.palettes[mode].accent }" />
         </div>
         <div class="space-y-3 p-4">
           <div class="flex items-center gap-2">

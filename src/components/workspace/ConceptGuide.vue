@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, Lightbulb, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConceptVisual from './ConceptVisual.vue'
@@ -18,13 +18,19 @@ watch(
   () => props.cards,
   () => (page.value = 0),
 )
+const root = ref<HTMLElement>()
+/** Cada tarjeta se lee desde arriba, no desde donde quedó la anterior. */
+watch(page, async () => {
+  await nextTick()
+  root.value?.scrollIntoView?.({ block: 'start' })
+})
 const card = computed(() => props.cards[page.value]!)
 const last = computed(() => page.value === props.cards.length - 1)
 const noteFor = (line: number): string | undefined => card.value.example?.notes.find((n) => n.line === line)?.text
 </script>
 
 <template>
-  <section class="space-y-4" aria-live="polite">
+  <section ref="root" class="scroll-mt-4 space-y-4" aria-live="polite">
     <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-stage">
       <BookOpen class="size-3.5" aria-hidden="true" />Aprende primero
       <span v-if="cards.length > 1" class="ml-auto flex items-center gap-1.5 normal-case tracking-normal text-muted">

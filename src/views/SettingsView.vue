@@ -70,6 +70,7 @@ const lessonCount = (b: Backup): number => Object.values(b.progress.lessons).fil
         <select v-model="prefs.prefs.colorMode" class="rounded-lg border border-border bg-surface-2 px-3 py-1.5">
           <option value="light">Claro (cálido)</option>
           <option value="dark">Oscuro</option>
+          <option value="auto">Automático (como tu equipo)</option>
         </select>
       </label>
       <label class="flex items-center justify-between gap-4 text-sm">

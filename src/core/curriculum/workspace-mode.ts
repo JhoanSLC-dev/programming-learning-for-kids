@@ -22,6 +22,13 @@ export function workspaceMode({ hasPredict, step, guidePending, bypass }: ModeIn
   return guidePending || (hasPredict && step === 'predict') ? 'stage' : 'split'
 }
 
+/**
+ * Ya empezó a practicar: al recargar vuelve a su código, no a la guía completa.
+ * (El Modo tutor salta Adivina sin predicción: ahí la guía todavía no se vio.)
+ */
+export const practiceStarted = (hasPredict: boolean, lp: { criteriaMet: string[]; primm: { step: string; predictionId: string | null } }): boolean =>
+  lp.criteriaMet.length > 0 || (hasPredict && lp.primm.step !== 'predict' && !(lp.primm.step === 'investigate' && lp.primm.predictionId === null))
+
 /** "Ir directo al editor" solo se ofrece a quien ya logró la lección o en Modo tutor. */
 export const canBypassStage = (baseDone: boolean, tutorMode: boolean): boolean => baseDone || tutorMode
 

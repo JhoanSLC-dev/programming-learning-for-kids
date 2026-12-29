@@ -42,7 +42,7 @@ const optionLabel = (id: string | null): string => props.lesson.primm.predict.op
     <!-- 2. Pruébalo (antes de ejecutar) -->
     <div v-else-if="progress.primm.step === 'run'" class="rounded-2xl border-2 border-stage/30 bg-stage-soft p-4">
       <p class="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-stage"><Play class="size-4" aria-hidden="true" />Paso 2 · Pruébalo</p>
-      <p class="text-lg font-semibold leading-snug">Pulsa <strong>Ejecutar</strong> y mira el resultado abajo.</p>
+      <p class="text-lg font-semibold leading-snug">Pulsa <strong>Ejecutar</strong> y mira el Resultado.</p>
     </div>
 
     <!-- 2. Pruébalo (después de ejecutar): aviso amable sobre la predicción -->
@@ -53,7 +53,7 @@ const optionLabel = (id: string | null): string => props.lesson.primm.predict.op
           <p class="text-lg font-extrabold" :class="guessedRight() ? 'text-success' : 'text-info'">
             {{ guessedRight() ? '¡Acertaste tu predicción!' : 'Pasó otra cosa, ¡y así se aprende!' }}
           </p>
-          <p v-if="!guessedRight()" class="text-sm">Tú dijiste <span class="font-mono font-semibold">{{ optionLabel(progress.primm.predictionId) }}</span>. Mira el resultado real abajo.</p>
+          <p v-if="!guessedRight()" class="text-sm">Tú dijiste <span class="font-mono font-semibold">{{ optionLabel(progress.primm.predictionId) }}</span>. Compáralo con el Resultado.</p>
           <p>{{ lesson.primm.predict.explanation }}</p>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { DEFAULT_THEME_ID } from '@/app/themes'
 
 export const PreferencesSchema = z.object({
   themeId: z.string().min(1),
-  colorMode: z.enum(['dark', 'light']),
+  colorMode: z.enum(['dark', 'light', 'auto']),
   ownedThemes: z.array(z.string()).min(1),
   /** Estrellas: se ganan al completar objetivos base y retos; se gastan en la tienda. */
   stars: z.number().int().min(0),

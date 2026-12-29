@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { findTheme, type ColorMode } from '@/app/themes'
+import { findTheme } from '@/app/themes'
+import { useColorMode } from '@/composables/useColorMode'
 import { PreferencesSchema, defaultPreferences, takeLegacyPreferences, type Preferences } from '@/core/storage/preferences'
 import { loadValidated, onRemoteChange, persist } from './persistence'
 
@@ -20,7 +21,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   }
 
   function toggleColorMode(): void {
-    prefs.value.colorMode = prefs.value.colorMode === 'dark' ? 'light' : ('dark' satisfies ColorMode)
+    prefs.value.colorMode = useColorMode().value === 'dark' ? 'light' : 'dark'
   }
   function selectTheme(id: string): void {
     if (prefs.value.ownedThemes.includes(id)) prefs.value.themeId = id

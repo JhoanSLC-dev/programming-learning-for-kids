@@ -6,6 +6,7 @@ import { applyTheme } from './themes'
 import { usePreferencesStore } from '@/stores/preferences'
 import { hydrateStores } from '@/stores'
 import { connectTabs, flushOnHide } from '@/stores/persistence'
+import { useColorMode } from '@/composables/useColorMode'
 import './tokens.css'
 
 async function bootstrap(): Promise<void> {
@@ -14,9 +15,10 @@ async function bootstrap(): Promise<void> {
   connectTabs('principal')
   flushOnHide()
   const prefs = usePreferencesStore()
+  const mode = useColorMode()
   watchEffect(() => {
     const root = document.documentElement
-    applyTheme(root, prefs.prefs.themeId, prefs.prefs.colorMode)
+    applyTheme(root, prefs.prefs.themeId, mode.value)
     root.dataset.reduceMotion = String(prefs.prefs.reduceMotion)
   })
   app.use(router).mount('#app')
