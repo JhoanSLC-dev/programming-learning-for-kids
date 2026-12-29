@@ -197,7 +197,7 @@ const KIND: Partial<Record<Lesson['kind'], string>> = { practice: 'Práctica', d
       </section>
     </div>
     <BaseModal v-model="guideOpen" :title="lesson.title" wide>
-      <ConceptGuide v-if="guideOpen" :cards="cards" done-label="Cerrar guía" @done="guideOpen = false" />
+      <ConceptGuide v-if="guideOpen" :cards="cards" all done-label="Cerrar guía" @done="guideOpen = false" />
     </BaseModal>
   </BasePanel>
 </template>

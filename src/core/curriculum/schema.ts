@@ -285,6 +285,8 @@ export type SyntaxColor = z.infer<typeof SyntaxColorSchema>
 export const ConceptCardSchema = z
   .object({
     title: z.string().min(1).max(60),
+    /** Ampliación: se lee solo si la persona pulsa «Saber más» (nunca antes de una tarjeta principal). */
+    more: z.literal(true).optional(),
     visual: ConceptVisualSchema,
     analogy: Short,
     syntaxParts: z

@@ -4,8 +4,8 @@ const sql = (...lines: string[]): string => `${lines.join('\n')}\n`
 export const SQL_SOLUTIONS: Record<string, string> = {
   'q-tabla': sql('SELECT * FROM mascotas;', 'SELECT * FROM juguetes;'),
   'q-columnas': sql('SELECT nombre, edad FROM mascotas;', 'SELECT especie, nombre FROM mascotas;', 'SELECT nombre, especie, edad FROM mascotas;'),
-  'q-where': sql('SELECT nombre, edad FROM mascotas WHERE edad < 3;', 'SELECT nombre FROM mascotas WHERE id = 4;'),
-  'q-where-texto': sql("SELECT nombre FROM mascotas WHERE especie = 'perro';", "SELECT * FROM mascotas WHERE nombre = 'Kiwi';"),
+  'q-where': sql('SELECT nombre, edad FROM mascotas WHERE edad < 3;', 'SELECT nombre FROM mascotas WHERE id = 4;', 'SELECT especie FROM mascotas WHERE edad > 5;'),
+  'q-where-texto': sql("SELECT nombre FROM mascotas WHERE especie = 'perro';", "SELECT * FROM mascotas WHERE nombre = 'Kiwi';", "SELECT nombre, edad FROM mascotas WHERE especie = 'conejo';"),
   'q-extra-filtros': sql('-- 1', 'SELECT nombre, edad FROM mascotas WHERE edad > 4;', '-- 2', "SELECT * FROM mascotas WHERE especie = 'conejo';"),
   'q-rescate-filtro': sql("SELECT nombre, edad FROM mascotas WHERE especie = 'gato';"),
   'q-order': sql(
@@ -13,11 +13,11 @@ export const SQL_SOLUTIONS: Record<string, string> = {
     'SELECT nombre, edad FROM mascotas ORDER BY nombre;',
     "SELECT nombre, edad FROM mascotas WHERE especie = 'gato' ORDER BY edad;",
   ),
-  'q-count': sql("SELECT COUNT(*) FROM mascotas WHERE especie = 'perro';", 'SELECT COUNT(*) FROM mascotas WHERE edad > 4;'),
+  'q-count': sql("SELECT COUNT(*) FROM mascotas WHERE especie = 'perro';", 'SELECT COUNT(*) FROM mascotas WHERE edad > 4;', 'SELECT COUNT(*) FROM mascotas WHERE edad < 3;'),
   'q-extra-ranking': sql("SELECT nombre FROM mascotas WHERE especie = 'perro' ORDER BY nombre;", "SELECT COUNT(*) FROM mascotas WHERE especie = 'gato';"),
-  'q-insert': sql("INSERT INTO mascotas (nombre, especie, edad) VALUES ('Bolita', 'hámster', 2);", "INSERT INTO mascotas (nombre, especie, edad) VALUES ('Sol', 'gato', 3);", 'SELECT * FROM mascotas;'),
-  'q-update': sql("UPDATE mascotas SET edad = 2 WHERE nombre = 'Kiwi';", "UPDATE mascotas SET especie = 'cotorra' WHERE nombre = 'Kiwi';", 'SELECT * FROM mascotas;'),
-  'q-delete': sql("DELETE FROM mascotas WHERE nombre = 'Rocky';", "DELETE FROM mascotas WHERE nombre = 'Pipo';", "DELETE FROM mascotas WHERE especie = 'gato';", 'SELECT * FROM mascotas;'),
+  'q-insert': sql("INSERT INTO mascotas (nombre, especie, edad) VALUES ('Bolita', 'hámster', 2);", "INSERT INTO mascotas (nombre, especie, edad) VALUES ('Sol', 'gato', 3);", "INSERT INTO mascotas (nombre, especie, edad) VALUES ('Algodón', 'conejo', 1);", 'SELECT * FROM mascotas;'),
+  'q-update': sql("UPDATE mascotas SET edad = 2 WHERE nombre = 'Kiwi';", "UPDATE mascotas SET especie = 'cotorra' WHERE nombre = 'Kiwi';", "UPDATE mascotas SET nombre = 'Copo' WHERE id = 5;", 'SELECT * FROM mascotas;'),
+  'q-delete': sql("DELETE FROM mascotas WHERE nombre = 'Rocky';", "DELETE FROM mascotas WHERE nombre = 'Pipo';", "DELETE FROM mascotas WHERE especie = 'gato';", 'DELETE FROM mascotas WHERE edad < 2;', 'SELECT * FROM mascotas;'),
   'q-rescate-cambio': sql('-- Toby cumplió 8 años', "UPDATE mascotas SET edad = 8 WHERE nombre = 'Toby';", 'SELECT nombre, edad FROM mascotas;'),
   'q-extra-cambios': sql(
     "INSERT INTO mascotas (nombre, especie, edad) VALUES ('Lola', 'perro', 2);",
@@ -49,6 +49,7 @@ export const SQL_SOLUTIONS: Record<string, string> = {
     'SELECT mascotas.nombre, mascotas.especie, duenos.nombre',
     'FROM mascotas',
     'JOIN duenos ON mascotas.dueno_id = duenos.id;',
+    "SELECT mascotas.nombre, mascotas.edad FROM mascotas JOIN duenos ON mascotas.dueno_id = duenos.id WHERE duenos.nombre = 'Leo' ORDER BY mascotas.edad DESC;",
   ),
   'q-extra-join': sql(
     "SELECT duenos.nombre FROM mascotas JOIN duenos ON mascotas.dueno_id = duenos.id WHERE mascotas.nombre = 'Kiwi';",

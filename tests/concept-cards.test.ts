@@ -51,6 +51,16 @@ describe('cantidad y forma de las tarjetas', () => {
     }
   })
 
+  it('«Saber más» va siempre al final y deja al menos dos tarjetas principales con ejemplo', () => {
+    for (const l of built.flatMap((s) => s.lessons).filter((x) => cardsOf(x).some((c) => c.more))) {
+      const cards = cardsOf(l)
+      const main = cards.filter((c) => !c.more)
+      expect(cards.slice(0, main.length), l.id).toEqual(main)
+      expect(main.length, l.id).toBeGreaterThanOrEqual(2)
+      expect(main.some((c) => c.exampleOutput), l.id).toBe(true)
+    }
+  })
+
   it('el Jefe solo resume: sin ejemplo ni comparación', () => {
     for (const s of built)
       for (const l of s.lessons.filter((x) => x.kind === 'boss')) {

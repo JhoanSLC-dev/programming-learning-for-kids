@@ -12,12 +12,23 @@ import type { ConceptCard } from '@/core/curriculum/schema'
  * Tarjetas "Aprende primero", una a la vez: ilustración + explicación, pieza por pieza,
  * ejemplo → así se ve en pantalla, cuidado vs así sí, palabras y consejo.
  */
-const props = defineProps<{ cards: ConceptCard[]; doneLabel: string }>()
+const props = defineProps<{ cards: ConceptCard[]; doneLabel: string; /** Recordatorio: también las tarjetas de «Saber más». */ all?: boolean }>()
 const emit = defineEmits<{ done: [] }>()
 const page = ref(0)
+const expanded = ref(false)
+/** Las primeras lecciones muestran lo justo; el resto queda en «Saber más». */
+const shown = computed(() => (props.all || expanded.value ? props.cards : props.cards.filter((c) => !c.more)))
+const extra = computed(() => props.cards.length - shown.value.length)
+function learnMore(): void {
+  expanded.value = true
+  page.value++
+}
 watch(
   () => props.cards,
-  () => (page.value = 0),
+  () => {
+    page.value = 0
+    expanded.value = false
+  },
 )
 const root = ref<HTMLElement>()
 /** Cada tarjeta se lee desde arriba, no desde donde quedó la anterior. */
@@ -25,8 +36,8 @@ watch(page, async () => {
   await nextTick()
   root.value?.scrollIntoView?.({ block: 'start' })
 })
-const card = computed(() => props.cards[page.value]!)
-const last = computed(() => page.value === props.cards.length - 1)
+const card = computed(() => shown.value[page.value]!)
+const last = computed(() => page.value === shown.value.length - 1)
 const spoken = computed(() => [card.value.title, card.value.analogy, card.value.comparison?.rightReason, card.value.tip].filter(Boolean).join('. '))
 const noteFor = (line: number): string | undefined => card.value.example?.notes.find((n) => n.line === line)?.text
 </script>
@@ -35,9 +46,9 @@ const noteFor = (line: number): string | undefined => card.value.example?.notes.
   <section ref="root" class="scroll-mt-4 space-y-4" aria-live="polite">
     <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-stage">
       <BookOpen class="size-3.5" aria-hidden="true" />Aprende primero
-      <span v-if="cards.length > 1" class="ml-auto flex items-center gap-1.5 normal-case tracking-normal text-muted">
-        <span v-for="(_, i) in cards" :key="i" class="size-2 rounded-full" :class="i === page ? 'bg-stage' : 'bg-border'" aria-hidden="true" />
-        {{ page + 1 }} de {{ cards.length }}
+      <span v-if="shown.length > 1" class="ml-auto flex items-center gap-1.5 normal-case tracking-normal text-muted">
+        <span v-for="(_, i) in shown" :key="i" class="size-2 rounded-full" :class="i === page ? 'bg-stage' : 'bg-border'" aria-hidden="true" />
+        {{ page + 1 }} de {{ shown.length }}
       </span>
     </p>
 
@@ -104,6 +115,7 @@ const noteFor = (line: number): string | undefined => card.value.example?.notes.
     <!-- flex-wrap: en celulares «¡Entendido, a probar!» baja a su propia fila en vez de salirse. -->
     <div class="flex flex-wrap items-center gap-2 pt-1">
       <BaseButton v-if="page > 0" variant="secondary" :icon="ArrowLeft" @click="page--">Anterior</BaseButton>
+      <BaseButton v-if="last && extra > 0" variant="ghost" @click="learnMore">Saber más ({{ extra }})</BaseButton>
       <BaseButton v-if="!last" variant="stage" class="ml-auto" @click="page++">
         Siguiente<ArrowRight class="size-4" aria-hidden="true" />
       </BaseButton>

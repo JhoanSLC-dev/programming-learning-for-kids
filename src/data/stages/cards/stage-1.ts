@@ -39,6 +39,7 @@ export const CARDS_1: Cards = {
     },
     {
       title: 'Una orden por línea',
+      more: true,
       visual: 'renglones',
       analogy: 'Cada Escribir muestra su mensaje en un renglón nuevo. ¿Quieres otro mensaje? Agrega otra línea con su propio Escribir, debajo de la anterior.',
       terms: [term('línea', 'un renglón del programa: lleva una orden')],
@@ -49,6 +50,7 @@ export const CARDS_1: Cards = {
     },
     {
       title: 'El marco del programa',
+      more: true,
       visual: 'marco',
       analogy: 'Todo programa vive dentro de un marco. Algoritmo abre y le pone nombre; FinAlgoritmo cierra. Tus órdenes van adentro, entre esas dos líneas.',
       syntaxParts: [
@@ -87,6 +89,7 @@ export const CARDS_1: Cards = {
     },
     {
       title: 'Un paso más al final',
+      more: true,
       visual: 'marco',
       analogy: 'Para agregar un paso al final, escribe una línea nueva justo antes de FinAlgoritmo: así queda adentro del marco y se muestra de último.',
       example: ex(code('Algoritmo Fruta', '>Escribir "1. Pela la fruta"', '>Escribir "2. ¡A comer!"', 'FinAlgoritmo'), [3, 'El último paso va aquí, antes de FinAlgoritmo.']),
@@ -118,6 +121,7 @@ export const CARDS_1: Cards = {
     },
     {
       title: 'Tres piezas o más',
+      more: true,
       visual: 'consola',
       analogy: 'Puedes enganchar todas las piezas que quieras: entre cada dos piezas va una coma.',
       example: ex('Escribir "Me gusta ", "el helado ", "de fresa"'),
