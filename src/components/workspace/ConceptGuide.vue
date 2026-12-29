@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, Lightbulb, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import SpeakButton from '@/components/ui/SpeakButton.vue'
 import ConceptVisual from './ConceptVisual.vue'
 import ExampleOutput from './ExampleOutput.vue'
 import SyntaxParts from './SyntaxParts.vue'
@@ -26,6 +27,7 @@ watch(page, async () => {
 })
 const card = computed(() => props.cards[page.value]!)
 const last = computed(() => page.value === props.cards.length - 1)
+const spoken = computed(() => [card.value.title, card.value.analogy, card.value.comparison?.rightReason, card.value.tip].filter(Boolean).join('. '))
 const noteFor = (line: number): string | undefined => card.value.example?.notes.find((n) => n.line === line)?.text
 </script>
 
@@ -43,7 +45,7 @@ const noteFor = (line: number): string | undefined => card.value.example?.notes.
     <div class="grid items-center gap-4 sm:grid-cols-[minmax(0,13rem)_1fr]">
       <ConceptVisual :kind="card.visual" class="rounded-2xl bg-stage-soft p-2" />
       <div class="space-y-2">
-        <h3 class="text-xl font-extrabold">{{ card.title }}</h3>
+        <div class="flex flex-wrap items-center gap-x-3"><h3 class="text-xl font-extrabold">{{ card.title }}</h3><SpeakButton :text="spoken" /></div>
         <p class="text-[1.05rem] leading-relaxed">{{ card.analogy }}</p>
       </div>
     </div>

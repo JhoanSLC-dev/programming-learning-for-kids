@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowRight, BookOpen, Check, Code2, Sparkles, Target } from 'lucide-vue-next'
 import ConceptGuide from './ConceptGuide.vue'
+import SpeakButton from '@/components/ui/SpeakButton.vue'
 import SqlGrid from './SqlGrid.vue'
 import type { Lesson } from '@/core/curriculum/schema'
 import { predictOptions } from '@/core/curriculum/predict'
@@ -69,7 +70,7 @@ function onOptionKey(e: KeyboardEvent, i: number): void {
         <p v-if="tab === 'guia' && cards.length" class="flex gap-1.5 text-sm leading-snug text-muted">
           <Target class="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span><strong class="font-semibold">Tu reto después de leer:</strong> {{ lesson.goal }}</span>
         </p>
-        <p v-else class="flex gap-2 text-lg leading-relaxed"><Target class="mt-1.5 size-5 shrink-0 text-stage" aria-hidden="true" />{{ lesson.goal }}</p>
+        <p v-else class="flex gap-2 text-lg leading-relaxed"><Target class="mt-1.5 size-5 shrink-0 text-stage" aria-hidden="true" /><span>{{ lesson.goal }} <SpeakButton :text="lesson.goal" /></span></p>
       </header>
 
       <div class="mt-6 flex flex-wrap items-center gap-3">

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ArrowRight, Bug, Check, ChevronDown, Crown, FolderHeart, KeyRound, Lock, Sparkles, Star } from 'lucide-vue-next'
 import StageIcon from '@/components/ui/StageIcon.vue'
 import BackupReminder from '@/components/ui/BackupReminder.vue'
+import RobotTuerca from '@/components/ui/RobotTuerca.vue'
 import ModuleArt from '@/components/ui/ModuleArt.vue'
 import { OUTLINE as STAGES } from '@/data/stages/outline'
 import { baseLessons, isBaseLesson, isLessonDone, isLessonUnlocked, isStageUnlocked } from '@/core/curriculum/mastery'
@@ -103,13 +104,19 @@ function lockReason(stage: Stage, lesson: Lesson): string {
       </div>
       <div class="hidden place-items-center md:grid">
         <div class="grid size-36 place-items-center rounded-3xl bg-stage-soft text-stage">
-          <StageIcon :name="current.stage.icon" class="size-16" />
+          <RobotTuerca class="h-28" />
         </div>
       </div>
     </section>
     <header v-else class="mb-10">
-      <h1 class="text-3xl font-extrabold">¡Completaste todas las etapas disponibles!</h1>
-      <p class="mt-2 text-muted">Repasa cualquier lección o prueba las prácticas extra mientras llegan las próximas etapas.</p>
+      <div class="flex flex-wrap items-center gap-6">
+        <RobotTuerca class="w-28" mood="fiesta" />
+        <div class="min-w-0 flex-1">
+          <h1 class="text-3xl font-extrabold">¡Terminaste las siete etapas!</h1>
+          <p class="mt-2 text-muted">Ya sabes crear una página, un servidor y una base de datos. Llévate tu diploma, inventa algo propio o prueba las prácticas extra que te falten.</p>
+          <RouterLink to="/diploma/curso" class="tc-press mt-3 inline-flex h-12 items-center rounded-xl bg-accent px-6 font-extrabold text-accent-fg">Ver mi diploma</RouterLink>
+        </div>
+      </div>
     </header>
 
     <p v-if="tutor" class="mb-6 inline-flex items-center gap-2 rounded-xl bg-info/10 px-3 py-1.5 text-sm text-info">

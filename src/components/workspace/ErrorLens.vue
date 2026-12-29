@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { ChevronDown, ChevronUp, Lightbulb, Search } from 'lucide-vue-next'
+import RobotTuerca from '@/components/ui/RobotTuerca.vue'
+import SpeakButton from '@/components/ui/SpeakButton.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import type { HumanError } from '@/core/errors/translate'
 
@@ -35,12 +37,18 @@ watch(
         {{ hasRun ? 'Todo en orden.' : 'Ejecuta o revisa tu código y aquí verás cualquier problema explicado con palabras sencillas.' }}
       </p>
       <div v-else class="space-y-2">
+        <div class="flex items-start gap-3">
+        <RobotTuerca class="w-10 shrink-0" mood="pensando" />
+        <div class="min-w-0 flex-1 space-y-2">
         <p class="font-semibold">
           <span v-if="error.line" class="mr-1 rounded bg-danger/10 px-1.5 font-mono text-xs text-danger">Línea {{ error.line }}</span>
           {{ error.title }}
         </p>
         <p>{{ error.explanation }}</p>
         <p class="text-muted"><span class="font-medium text-text">La computadora esperaba:</span> {{ error.expected }}</p>
+        </div>
+        <SpeakButton :text="`${error.title}. ${error.explanation}`" />
+        </div>
 
         <p v-if="isBoss" class="text-xs text-muted">En el Jefe de Etapa no hay pistas extra. La línea marcada te dice dónde mirar.</p>
         <p v-else-if="showHint" class="flex gap-2 rounded-lg bg-warning/10 p-2.5">

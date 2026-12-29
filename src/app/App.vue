@@ -11,10 +11,10 @@ const route = useRoute()
     Saltar al contenido
   </a>
   <!-- relative + overflow-hidden: los textos solo para lectores de pantalla no alargan la página. -->
-  <div class="relative flex h-full flex-col overflow-hidden">
-    <StorageNotices />
-    <AppNav v-if="!route.meta.bare" />
-    <main id="main" class="min-h-0 flex-1" :class="route.meta.bare ? '' : 'overflow-y-auto'">
+  <div class="relative flex h-full flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
+    <StorageNotices class="print:hidden" />
+    <AppNav v-if="!route.meta.bare" class="print:hidden" />
+    <main id="main" class="min-h-0 flex-1" :class="route.meta.bare ? '' : 'overflow-y-auto print:overflow-visible'">
       <RouterView />
     </main>
   </div>

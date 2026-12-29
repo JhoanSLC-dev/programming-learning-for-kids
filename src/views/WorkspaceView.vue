@@ -17,6 +17,7 @@ import type { WebLab } from '@/components/workspace/LabPanel.vue'
 import type { LineMark } from '@/components/workspace/CodeEditor.vue'
 import { OUTLINE } from '@/data/stages/outline'
 import { loadStage } from '@/data/stages/load'
+import { isStageComplete } from '@/core/curriculum/diploma'
 import { findLesson, isLessonUnlocked, nextBaseLesson } from '@/core/curriculum/mastery'
 import { canBypassStage, practiceStarted, showsMemory, workspaceMode } from '@/core/curriculum/workspace-mode'
 import type { LabTab, Stage } from '@/core/curriculum/schema'
@@ -142,6 +143,8 @@ const nextLinks = computed(() => {
   const link = (l: { id: string; title: string } | undefined | null) => (l ? { id: l.id, title: l.title } : null)
   return { next: link(nextBase), extra: link(after?.kind === 'extra' ? after : null) }
 })
+/** Al vencer al Jefe con toda la etapa lograda: su diploma. */
+const diplomaId = computed(() => (lesson.value?.kind === 'boss' && outline.value && isStageComplete(outline.value.stage, progress.state) ? outline.value.stage.id : null))
 const hoveredLine = ref<number | null>(null)
 const editorLine = ref<number | null>(null)
 const needsProject = computed(() => (lesson.value?.web?.project === true || lesson.value?.http?.project === true) && !project.chosen)
@@ -370,7 +373,7 @@ const completions = computed(() => {
       </template>
     </WorkspaceLayout>
     </Transition>
-    <CelebrationToast :events="ws.lastEvents" />
+    <CelebrationToast :events="ws.lastEvents" :next="nextLinks.next" :diploma-id="diplomaId" />
     <BrowserBridge
       v-if="lesson.finale && previewJs"
       v-model="bridgeOpen"

@@ -104,6 +104,36 @@ export const THEMES: readonly ThemeDef[] = [
       light: { ...lightBase, bg: '#f7f6fb', surface2: '#efedf7', border: '#d3cfe3', accent: '#6d28d9', accentFg: '#ffffff' },
     },
   },
+  {
+    id: 'bosque',
+    name: 'Bosque de helechos',
+    description: 'Verde hoja y sombra fresca.',
+    price: 40,
+    palettes: {
+      dark: { ...darkBase, bg: '#0d1510', surface: '#141e17', surface2: '#1c2920', border: '#2b3d31', accent: '#86efac', accentFg: '#06210f' },
+      light: { ...lightBase, bg: '#f5f9f3', surface2: '#ebf2e7', border: '#cfdcc9', accent: '#166534', accentFg: '#ffffff' },
+    },
+  },
+  {
+    id: 'oceano',
+    name: 'Océano profundo',
+    description: 'Azul de mar abierto.',
+    price: 50,
+    palettes: {
+      dark: { ...darkBase, bg: '#0a131f', surface: '#111c2b', surface2: '#192738', border: '#283a50', accent: '#7dd3fc', accentFg: '#04202f' },
+      light: { ...lightBase, bg: '#f3f8fc', surface2: '#e8f0f7', border: '#c9d8e6', accent: '#075985', accentFg: '#ffffff' },
+    },
+  },
+  {
+    id: 'caramelo',
+    name: 'Caramelo de fresa',
+    description: 'Rosado, dulce y con energía.',
+    price: 60,
+    palettes: {
+      dark: { ...darkBase, bg: '#180f15', surface: '#21161d', surface2: '#2c1f27', border: '#42303b', accent: '#f9a8d4', accentFg: '#3b0722' },
+      light: { ...lightBase, bg: '#fdf6f9', surface2: '#f8ecf2', border: '#e6cfda', accent: '#9d174d', accentFg: '#ffffff' },
+    },
+  },
 ]
 
 export const DEFAULT_THEME_ID = 'turquesa'

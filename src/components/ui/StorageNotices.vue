@@ -15,6 +15,7 @@ async function downloadCopies(): Promise<void> {
 </script>
 
 <template>
+  <div>
   <div v-if="saveFailed" role="alert" class="flex flex-wrap items-center gap-2 border-b border-danger/40 bg-danger/10 px-4 py-2 text-sm">
     <TriangleAlert class="size-4 shrink-0 text-danger" aria-hidden="true" />
     <p class="min-w-0 flex-1">No pudimos guardar tus últimos cambios. No cierres esta página: descarga un respaldo en Ajustes.</p>
@@ -25,5 +26,6 @@ async function downloadCopies(): Promise<void> {
     <p class="min-w-0 flex-1">Una parte de {{ what }} estaba dañada. Rescatamos todo lo que se pudo y guardamos una copia del original.</p>
     <BaseButton size="sm" @click="downloadCopies">Descargar la copia</BaseButton>
     <BaseButton size="sm" variant="ghost" @click="recovered = []">Entendido</BaseButton>
+  </div>
   </div>
 </template>

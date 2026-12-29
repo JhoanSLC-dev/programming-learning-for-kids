@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isLessonUnlocked, isStageUnlocked, nextBaseLesson, stageMastery } from '@/core/curriculum/mastery'
+import { isStageComplete } from '@/core/curriculum/diploma'
 import { emptyProgress, type StudentProgress } from '@/core/curriculum/state-schema'
 import { STAGES } from '@/data/stages'
 
@@ -52,6 +53,12 @@ describe('dominio y desbloqueo', () => {
     expect(isLessonUnlocked(STAGES, done(...bases.slice(1)), 'p1-jefe-catalogo')).toBe(false)
     expect(isLessonUnlocked(STAGES, done(...bases), 'p1-jefe-catalogo')).toBe(true)
     expect(beforeBoss.length).toBeGreaterThan(bases.length)
+  })
+
+  it('el diploma pide todas las lecciones base, no solo vencer al Jefe', () => {
+    const bases = STAGES[0]!.lessons.filter((l) => l.kind !== 'extra').map((l) => l.id)
+    expect(isStageComplete(STAGES[0]!, done('p1-jefe-catalogo'))).toBe(false)
+    expect(isStageComplete(STAGES[0]!, done(...bases))).toBe(true)
   })
 
   it('vencer al Jefe abre la siguiente etapa', () => {
