@@ -4,47 +4,26 @@ import type { Lesson, ScaffoldingLevel } from '@/core/curriculum/schema'
 import { WorkspaceStateSchema, emptyWorkspace, type WorkspaceState } from '@/core/curriculum/state-schema'
 import { dbProbes, domQueries, evaluateCriteria, sqlQueries, usedCases, usedScenarios, type EvalInput } from '@/core/curriculum/evaluate'
 import { explainCriteria } from '@/core/curriculum/explain'
-import { runEngine, type FrameView, type OutputLine, type RunResult, type StageView, type EngineError } from '@/core/engines'
-import { PseintRun, type InputRequest, type RunStatus } from '@/core/engines/pseint'
+import { runEngine, type RunResult } from '@/core/engines'
+import { PseintRun } from '@/core/engines/pseint'
 import { analyzeHtml, composeDocument, inspectWeb, topLevelNames, withInspection, type InspectRequest, type WebFile } from '@/core/engines/sandbox'
-import { ServerHost, inspectServer, startPageServer, withServer, type HttpExchange, type HttpRequest, type HttpResponse, type ServerInfo } from '@/core/engines/http-sim'
+import { inspectServer, startPageServer, withServer, type HttpRequest, type HttpResponse } from '@/core/engines/http-sim'
 import { inspectSql, withSql, type SqlInspection, type SqlTable } from '@/core/engines/sql'
 import { CATALOG_ZONE, PROJECT_BASE_HTML, fillTemplate } from '@/data/projects'
 import { useProjectStore, type ProjectFile } from './project'
 import { AUTO_HINT_AFTER, translateError, type HumanError } from '@/core/errors/translate'
-import { usePreferencesStore } from './preferences'
+import { createPseintRunner, type ExecView } from './pseint-runner'
+import { createServerLab } from './server-lab'
 import { useProgressStore, type RunEvents } from './progress'
 import { loadValidated, onRemoteChange, persist } from './persistence'
 import { migrateWorkspaceIds } from '@/core/curriculum/lesson-ids'
 
 const LEVELS: ScaffoldingLevel[] = ['completar', 'modificar', 'construir']
 const FILE_NAMES = { html: 'index.html', css: 'styles.css', js: 'app.js' } as const satisfies Record<WebFile, ProjectFile>
-export const SPEED_MS = { lento: 700, normal: 300, rapido: 60, instantaneo: 0 } as const
 
-/** Instantánea reactiva de la ejecución en curso (el runner es un objeto mutable no reactivo). */
-export interface ExecView {
-  status: RunStatus
-  playing: boolean
-  line: number | null
-  output: OutputLine[]
-  frames: FrameView[]
-  stage: StageView | null
-  inputRequest: InputRequest | null
-  error: EngineError | null
-}
 
-/** Registro del laboratorio del servidor: peticiones con su respuesta y avisos (encendido, reinicio…). */
-export type ServerLogEntry = { kind: 'exchange'; exchange: HttpExchange } | { kind: 'event'; text: string }
-export interface ServerView {
-  status: 'off' | 'starting' | 'on' | 'error'
-  info: ServerInfo | null
-  log: ServerLogEntry[]
-  /** Con base de datos: cómo están sus tablas ahora. */
-  tables: SqlTable[] | null
-  /** Sube cada vez que el alumno reinicia el servidor (la vista previa se recarga para pedir los datos otra vez). */
-  epoch: number
-}
-const offServer = (): ServerView => ({ status: 'off', info: null, log: [], tables: null, epoch: 0 })
+export type { ExecView } from './pseint-runner'
+export type { ServerLogEntry, ServerView } from './server-lab'
 
 export const useWorkspaceStore = defineStore('workspace', () => {
   const state = ref<WorkspaceState>(emptyWorkspace())
@@ -70,18 +49,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const lessonStorage = ref<Record<string, Record<string, string>>>({})
   /** Última ejecución terminada por lección: al volver a una lección, la consola no aparece vacía. */
   const lastExecs = new Map<string, ExecView>()
-  /** Servidor encendido en el laboratorio (Worker propio; su memoria dura hasta reiniciarlo). */
-  const server = shallowRef<ServerView>(offServer())
-  let liveHost: ServerHost | null = null
   /** SQL: última revisión (resultados + tablas) y las tablas con que arranca la lección. */
   const sqlRun = shallowRef<SqlInspection | null>(null)
   const sqlBase = shallowRef<SqlTable[] | null>(null)
-  let runner: PseintRun | null = null
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let playing = false
-  /** Si la ejecución se bloqueó en Leer durante Ejecutar, al responder sigue sola. */
-  let resumeAfterInput = false
-
   const load = (): Promise<WorkspaceState | null> => loadValidated('workspace', WorkspaceStateSchema, emptyWorkspace())
   async function hydrate(): Promise<void> {
     const stored = await load()
@@ -134,10 +104,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       }
       feedback.value = {}
       // Editar detiene la ejecución en curso: sus resaltados ya no corresponden al código.
-      if (runner && !runner.finished) {
-        stopRun()
-        exec.value = null
-      }
+      if (pseint.running()) restart()
       if (lesson.value.engine === 'web') exec.value = null
       if (lesson.value.engine === 'sql') {
         exec.value = null
@@ -145,7 +112,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       }
       if (lesson.value.engine === 'http') {
         exec.value = null
-        if (server.value.status !== 'off') stopServer('Cambiaste el código: pulsa Ejecutar para encender el servidor con los cambios.')
+        if (server.value.status !== 'off') lab.stop('Cambiaste el código: pulsa Ejecutar para encender el servidor con los cambios.')
       }
     },
   })
@@ -236,9 +203,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const dbSetup = (l: Lesson | null): string | undefined => l?.sql?.setup ?? l?.http?.db ?? l?.web?.server?.db
   function open(next: Lesson): void {
     if (lesson.value?.id !== next.id) {
-      stopRun()
-      stopServer()
-      server.value = offServer()
+      pseint.stop()
+      lab.reset()
       sqlRun.value = null
       sqlBase.value = null
       exec.value = lastExecs.get(next.id) ?? null
@@ -280,109 +246,31 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   function resetCode(): void {
     if (!canReset.value) return
     code.value = starter(level.value)
-    stopRun()
-    exec.value = null
+    restart()
     if (lesson.value) lastExecs.delete(lesson.value.id)
   }
 
   // ── Ejecución ──────────────────────────────────────────────────────────
-  function sync(): void {
-    if (!runner) return
-    exec.value = {
-      status: runner.status,
-      playing,
-      line: runner.line,
-      output: runner.output.map((o) => ({ ...o })),
-      frames: runner.frames(),
-      stage: runner.stage(),
-      inputRequest: runner.inputRequest ? { ...runner.inputRequest } : null,
-      error: runner.error,
-    }
-    if (runner.finished) {
-      if (lesson.value) lastExecs.set(lesson.value.id, exec.value)
-      finish()
-    }
-  }
-
-  /** Crea una ejecución nueva si no hay una activa. Devuelve false si la compuerta PRIMM lo impide. */
-  function ensureRunner(): boolean {
-    if (!lesson.value || predictPending()) return false
-    if (!runner || runner.finished) {
-      runner = new PseintRun(code.value, { robot: lesson.value.robot ?? null })
-      finished = false
-    }
-    return true
-  }
-
-  function loop(): void {
-    clearTimeout(timer)
-    if (!runner || !playing) return
-    const speed = usePreferencesStore().prefs.runSpeed
-    if (speed === 'instantaneo') runner.runUntilBlocked()
-    else runner.step()
-    if (runner.status !== 'paused') {
-      resumeAfterInput = runner.status === 'waiting-input'
-      playing = false
-    }
-    sync()
-    if (playing) timer = setTimeout(loop, SPEED_MS[speed])
-  }
-
+  const pseint = createPseintRunner({
+    exec,
+    // La compuerta de Adivina: sin predicción guardada no se ejecuta.
+    create: () => (!lesson.value || predictPending() ? null : new PseintRun(code.value, { robot: lesson.value.robot ?? null })),
+    // Al terminar: evalúa criterios (con re-ejecuciones sin interfaz para io-case) y registra el progreso.
+    onFinish: (run) => {
+      const l = lesson.value
+      if (!l) return
+      if (exec.value) lastExecs.set(l.id, exec.value)
+      const source = code.value
+      const robot = l.robot ?? null
+      record(l, { code: source, result: run.result(), runWith: (inputs) => runEngine(l.engine, source, { inputs, robot }) })
+    },
+  })
+  const { pause, stepOnce, restart, submitInput } = pseint
   function play(): void {
     if (lesson.value?.engine === 'web') return void checkWeb()
     if (lesson.value?.engine === 'http') return void checkHttp()
     if (lesson.value?.engine === 'sql') return void checkSql()
-    if (!ensureRunner()) return
-    playing = true
-    loop()
-  }
-  function pause(): void {
-    playing = false
-    clearTimeout(timer)
-    sync()
-  }
-  function stepOnce(): void {
-    if (!ensureRunner() || !runner) return
-    playing = false
-    resumeAfterInput = false
-    clearTimeout(timer)
-    runner.step()
-    sync()
-  }
-  function stopRun(): void {
-    playing = false
-    resumeAfterInput = false
-    clearTimeout(timer)
-    runner = null
-  }
-  /** Reiniciar: descarta la ejecución actual (el código no cambia). */
-  function restart(): void {
-    stopRun()
-    exec.value = null
-  }
-  function submitInput(text: string): void {
-    if (!runner || runner.status !== 'waiting-input') return
-    runner.provideInput(text)
-    if (resumeAfterInput) {
-      playing = true
-      loop()
-    } else sync()
-  }
-
-  /** Al terminar: evalúa criterios (con re-ejecuciones sin interfaz para io-case) y registra el progreso. */
-  let finished = false
-  function finish(): void {
-    if (finished || !runner || !lesson.value) return
-    finished = true
-    const l = lesson.value
-    const source = code.value
-    const robot = l.robot ?? null
-    const input: EvalInput = {
-      code: source,
-      result: runner.result(),
-      runWith: (inputs: string[]): RunResult => runEngine(l.engine, source, { inputs, robot }),
-    }
-    record(l, input)
+    pseint.play()
   }
 
   /** Revisión web: errores del archivo editado + lectura del DOM dentro del iframe sandbox. */
@@ -420,69 +308,16 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   // ── Servidor (Express simulado en un Worker) ─────────────────────────
-  const pushLog = (entry: ServerLogEntry): ServerLogEntry[] => [...server.value.log, entry].slice(-40)
-  function stopServer(note?: string): void {
-    liveHost?.stop()
-    liveHost = null
-    if (server.value.status !== 'off' || note) server.value = { ...server.value, status: 'off', log: note ? pushLog({ kind: 'event', text: note }) : server.value.log }
-  }
   /** Código y base del servidor del laboratorio: el del alumno (Etapa 5–7) o el fijo de una página. */
-  const serverSource = (): { code: string; db?: string } | null => {
+  const lab = createServerLab(() => {
     const l = lesson.value
     if (l?.http) return { code: code.value, db: l.http.db }
     if (l?.web?.server) return { code: l.web.server.code, db: l.web.server.db }
     return null
-  }
-  async function refreshTables(host: ServerHost): Promise<void> {
-    if (serverSource()?.db === undefined) return
-    const state = await host.db()
-    if (liveHost === host && state) server.value = { ...server.value, tables: state.tables }
-  }
-  /**
-   * Enciende un servidor nuevo con el código actual (la memoria del anterior se pierde).
-   * `dbData`: la base del servidor anterior (reiniciar no borra la base de datos, como en la vida real).
-   */
-  async function startServer(note: string, dbData?: string): Promise<void> {
-    const src = serverSource()
-    if (!src || typeof Worker === 'undefined') return
-    liveHost?.stop()
-    const host = new ServerHost(src.code, { db: src.db, dbData })
-    liveHost = host
-    server.value = { ...server.value, status: 'starting', info: null, log: pushLog({ kind: 'event', text: note }) }
-    const info = await host.ready
-    if (liveHost !== host) return
-    server.value = { ...server.value, status: info.error || !info.listening ? 'error' : 'on', info }
-    await refreshTables(host)
-  }
-  /** Reiniciar: la memoria (arreglos) se borra; la base de datos conserva sus datos. */
-  async function restartServer(): Promise<void> {
-    const hasDb = serverSource()?.db !== undefined
-    const data = hasDb && liveHost?.alive ? await liveHost.exportDb() : null
-    await startServer(hasDb ? 'Reiniciaste el servidor: la memoria empezó de cero, pero la base de datos guardó todo.' : 'Reiniciaste el servidor: su memoria empezó de cero.', data ?? undefined)
-    server.value = { ...server.value, epoch: server.value.epoch + 1 }
-  }
-  /** Vuelve la base a los datos iniciales de la lección (servidor nuevo). */
-  async function resetServerDb(): Promise<void> {
-    await startServer('Volviste a los datos iniciales de la base.')
-    server.value = { ...server.value, epoch: server.value.epoch + 1 }
-  }
-  async function sendRequest(req: HttpRequest): Promise<HttpExchange | null> {
-    if (!liveHost) await startServer('Encendiste el servidor.')
-    const host = liveHost
-    if (!host) return null
-    const exchange = await host.request(req)
-    if (liveHost !== host) return exchange
-    const crashed = !host.alive
-    server.value = { ...server.value, status: crashed ? 'error' : server.value.status, log: pushLog({ kind: 'exchange', exchange }) }
-    await refreshTables(host)
-    return exchange
-  }
-  /** fetch de la página (Etapa 7): lo responde el servidor del laboratorio (se enciende solo). */
-  async function pageFetch(req: HttpRequest): Promise<HttpResponse | null> {
-    if (!lesson.value?.web?.server) return null
-    if (!liveHost) await startServer('Tu página encendió el servidor.')
-    return (await sendRequest(req))?.response ?? null
-  }
+  })
+  const server = lab.view
+  const { send: sendRequest, restart: restartServer, resetDb: resetServerDb } = lab
+  const pageFetch = async (req: HttpRequest): Promise<HttpResponse | null> => (lesson.value?.web?.server ? lab.fetch(req) : null)
   /** Revisión del servidor: arranque + casos en servidores nuevos; luego enciende el del laboratorio y envía el ejemplo. */
   async function checkHttp(): Promise<void> {
     const l = lesson.value
@@ -504,7 +339,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     exec.value = { status: result.error ? 'error' : 'done', playing: false, line: null, output: result.output, frames: [], stage: null, inputRequest: null, error: result.error }
     record(l, { code: source, result })
     if (code.value !== source) return
-    await startServer('Encendiste el servidor con tu código.')
+    await lab.start('Encendiste el servidor con tu código.')
     await sendRequest(l.http.demo)
   }
 
