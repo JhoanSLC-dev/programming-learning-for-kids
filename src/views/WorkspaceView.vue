@@ -260,7 +260,7 @@ const completions = computed(() => {
     />
     <WorkspaceLayout v-else class="min-h-0 flex-1" :focus="focus" :focus-key="focusKey">
       <template #summary="{ back, backLabel }">
-        <ResultSummary v-if="ws.exec" :lesson="lesson" :progress="lp" :next="nextLinks.next" :back-label="backLabel" @back="back()" />
+        <ResultSummary v-if="ws.exec" :lesson="lesson" :progress="lp" :feedback="ws.feedback" :next="nextLinks.next" :back-label="backLabel" @back="back()" />
       </template>
       <template #lesson="{ collapsible, collapse }">
         <MissionPanel
@@ -270,6 +270,9 @@ const completions = computed(() => {
           :collapsible="collapsible"
           :next="nextLinks.next"
           :extra="nextLinks.extra"
+          :feedback="ws.feedback"
+          :stuck="ws.stuckRuns"
+          @hint="progress.log(lesson, { hint: true })"
           @collapse="collapse"
           @predict="onPredict"
           @skip="progress.skipPredict(lesson)"
@@ -302,7 +305,7 @@ const completions = computed(() => {
           @step="ws.stepOnce()"
           @restart="ws.restart()"
           @reset="ws.resetCode()"
-          @request-hint="ws.hintRequested = true"
+          @request-hint="((ws.hintRequested = true), progress.log(lesson, { hint: true }))"
         >
           <div v-if="needsCatalogZone" class="flex flex-wrap items-center gap-2 border-b border-border bg-action/10 px-3 py-2 text-sm">
             <LayoutList class="size-4 shrink-0 text-action" aria-hidden="true" />

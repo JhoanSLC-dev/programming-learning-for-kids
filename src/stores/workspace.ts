@@ -3,6 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import type { Lesson, ScaffoldingLevel } from '@/core/curriculum/schema'
 import { WorkspaceStateSchema, emptyWorkspace, type WorkspaceState } from '@/core/curriculum/state-schema'
 import { dbProbes, domQueries, evaluateCriteria, sqlQueries, usedCases, usedScenarios, type EvalInput } from '@/core/curriculum/evaluate'
+import { explainCriteria } from '@/core/curriculum/explain'
 import { runEngine, type FrameView, type OutputLine, type RunResult, type StageView, type EngineError } from '@/core/engines'
 import { PseintRun, type InputRequest, type RunStatus } from '@/core/engines/pseint'
 import { analyzeHtml, composeDocument, inspectWeb, topLevelNames, withInspection, type InspectRequest, type WebFile } from '@/core/engines/sandbox'
@@ -54,6 +55,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const lesson = shallowRef<Lesson | null>(null)
   const lastResult = ref<RunResult | null>(null)
   const failedRuns = ref(0)
+  /** Por qué falta cada objetivo, según la última revisión (se borra al editar). */
+  const feedback = ref<Record<string, string>>({})
+  /** Revisiones seguidas sin errores pero sin lograr nada nuevo: hora de ofrecer una pista. */
+  const stuckRuns = ref(0)
   const hintRequested = ref(false)
   const lastEvents = ref<RunEvents | null>(null)
   const exec = shallowRef<ExecView | null>(null)
@@ -127,6 +132,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         const d = (state.value.drafts[lesson.value.id] ??= { level: level.value, codes: {} })
         d.codes[d.level] = value
       }
+      feedback.value = {}
       // Editar detiene la ejecución en curso: sus resaltados ya no corresponden al código.
       if (runner && !runner.finished) {
         stopRun()
@@ -240,6 +246,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       failedRuns.value = 0
       hintRequested.value = false
       lastEvents.value = null
+      feedback.value = {}
+      stuckRuns.value = 0
     }
     if (lesson.value?.id !== next.id) activeFile.value = next.web?.file ?? 'html'
     lesson.value = next
@@ -527,9 +535,16 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     lastResult.value = result
     failedRuns.value = result.error ? failedRuns.value + 1 : 0
     if (!result.error) hintRequested.value = false
+    const progress = useProgressStore()
+    progress.log(l, { run: true, error: result.error !== null })
+    const before = progress.view(l).criteriaMet.length
     const met = evaluateCriteria(l.criteria, input)
+    feedback.value = explainCriteria(l, input)
     const challenges = l.challenges.filter((ch) => evaluateCriteria(ch.criteria, input).length === ch.criteria.length).map((ch) => ch.id)
-    lastEvents.value = useProgressStore().applyRun(l, met, challenges)
+    lastEvents.value = progress.applyRun(l, met, challenges)
+    const lp = progress.view(l)
+    const practicing = !lp.baseDone && (!l.primm || lp.primm.step === 'modify' || lp.primm.step === 'make')
+    stuckRuns.value = practicing && !result.error && lp.criteriaMet.length === before ? stuckRuns.value + 1 : result.error ? stuckRuns.value : 0
   }
 
   /** Atajo usado por tests: ejecuta con el ritmo actual. */
@@ -544,7 +559,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   return {
-    state, lesson, lastResult, failedRuns, hintRequested, lastEvents, exec, checking, guideSeen,
+    state, feedback, stuckRuns, lesson, lastResult, failedRuns, hintRequested, lastEvents, exec, checking, guideSeen,
     level, availableLevels, code, humanError, showLayer2, canReset, webParts, previewDoc,
     activeFile, editorFiles, editorCode, jsStorage, saveStorage, hasCatalogZone, addCatalogZone,
     server, sqlRun, sqlBase,

@@ -19,7 +19,14 @@ function mergeLesson(a: LessonProgress, b: LessonProgress): LessonProgress {
 export function mergeProgress(a: StudentProgress, b: StudentProgress): StudentProgress {
   const lessons = { ...a.lessons }
   for (const [id, lp] of Object.entries(b.lessons)) lessons[id] = lessons[id] ? mergeLesson(lessons[id], lp) : lp
-  return { ...b, ...a, lessons }
+  const activity = { ...a.activity }
+  for (const [id, y] of Object.entries(b.activity ?? {})) {
+    const x = activity[id]
+    activity[id] = x ? { runs: Math.max(x.runs, y.runs), errors: Math.max(x.errors, y.errors), hints: Math.max(x.hints, y.hints) } : y
+  }
+  const reviews = { ...a.reviews }
+  for (const [id, y] of Object.entries(b.reviews ?? {})) if (!reviews[id] || reviews[id].due < y.due) reviews[id] = y
+  return { ...b, ...a, lessons, activity, reviews }
 }
 
 /** Reconstruye una lección dañada con sus campos sanos: si constaba como lograda, sigue lograda. */

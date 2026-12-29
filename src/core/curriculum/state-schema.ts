@@ -12,8 +12,18 @@ export const LessonProgressSchema = z.object({
 })
 export type LessonProgress = z.infer<typeof LessonProgressSchema>
 
+/** Intentos antes de lograr la lección. Solo sirve para ayudar (y para el informe de la persona adulta). */
+export const LessonActivitySchema = z.object({ runs: z.number().int().min(0), errors: z.number().int().min(0), hints: z.number().int().min(0) })
+export type LessonActivity = z.infer<typeof LessonActivitySchema>
+
+/** Repaso espaciado: `box` = cuántas veces seguidas se recordó; `due` = cuándo conviene volver a preguntarla. */
+export const ReviewSchema = z.object({ box: z.number().int().min(0).max(5), due: z.iso.datetime() })
+export type Review = z.infer<typeof ReviewSchema>
+
 export const StudentProgressSchema = z.object({
   lessons: z.record(z.string(), LessonProgressSchema),
+  activity: z.record(z.string(), LessonActivitySchema).optional(),
+  reviews: z.record(z.string(), ReviewSchema).optional(),
 })
 export type StudentProgress = z.infer<typeof StudentProgressSchema>
 

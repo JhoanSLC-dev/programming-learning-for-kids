@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ArrowRight, BookOpen, BookOpenText, ChevronDown, Circle, CircleCheck, FileCode, Lightbulb, Maximize2, Sparkles, Star, Swords, Target } from 'lucide-vue-next'
+import { ArrowRight, BookOpen, BookOpenText, ChevronDown, Circle, CircleCheck, FileCode, Lightbulb, Maximize2, SearchCheck, Sparkles, Star, Swords, Target } from 'lucide-vue-next'
 import BasePanel from '@/components/ui/BasePanel.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -23,8 +23,12 @@ const props = defineProps<{
   collapsible?: boolean
   next?: LessonLink | null
   extra?: LessonLink | null
+  /** Por qué falta cada objetivo (última revisión). */
+  feedback?: Record<string, string>
+  /** Revisiones seguidas sin avanzar: a la segunda se ofrece la primera pista. */
+  stuck?: number
 }>()
-const emit = defineEmits<{ collapse: []; predict: [optionId: string]; skip: []; investigated: [] }>()
+const emit = defineEmits<{ collapse: []; predict: [optionId: string]; skip: []; investigated: []; hint: [] }>()
 
 const cards = computed(() => props.lesson.conceptCards ?? [])
 /** "Aprende primero" se ve en el escenario centrado; aquí queda el recordatorio y "Ver guía completa". */
@@ -37,6 +41,35 @@ watch(
   ([, done]) => (showChallenges.value = done),
 )
 const hintsShown = ref(0)
+function showHint(): void {
+  if (hintsShown.value >= props.lesson.hints.length) return
+  hintsShown.value++
+  emit('hint')
+}
+const autoHint = ref(false)
+watch(
+  () => props.stuck ?? 0,
+  (n) => {
+    if (n < 2 || hintsShown.value > 0 || !props.lesson.hints.length) return
+    autoHint.value = true
+    showHint()
+  },
+)
+watch(
+  () => props.lesson.id,
+  () => {
+    hintsShown.value = 0
+    autoHint.value = false
+  },
+)
+/** Solo se explica lo que ya se pidió: en Cámbialo, sus objetivos; en Pruébalo, ninguno. */
+function whyNot(id: string): string | null {
+  const step = props.progress.primm.step
+  const p = props.lesson.primm
+  if (isMet(id) || props.progress.baseDone) return null
+  if (p && step !== 'make' && !(step === 'modify' && p.modify.criteriaIds.includes(id))) return null
+  return props.feedback?.[id] ?? null
+}
 const primmLesson = computed(() => (props.lesson.primm ? (props.lesson as Lesson & { primm: PrimmConfig }) : null))
 const isMet = (id: string): boolean => props.progress.criteriaMet.includes(id)
 const KIND: Partial<Record<Lesson['kind'], string>> = { practice: 'Práctica', debug: 'Misión de rescate', extra: 'Práctica extra · opcional', boss: 'Jefe de etapa' }
@@ -104,11 +137,14 @@ const KIND: Partial<Record<Lesson['kind'], string>> = { practice: 'Práctica', d
         <div class="mb-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-label="Objetivos logrados" :aria-valuenow="criteriaDone" aria-valuemin="0" :aria-valuemax="lesson.criteria.length">
           <div class="h-full rounded-full bg-success transition-all" :style="{ width: `${(criteriaDone / lesson.criteria.length) * 100}%` }" />
         </div>
-        <ul class="space-y-2">
+        <ul class="space-y-2" aria-live="polite">
           <li v-for="c in lesson.criteria" :key="c.id" class="flex gap-2.5 rounded-xl border px-3 py-2" :class="isMet(c.id) ? 'border-success/40 bg-success/10' : 'border-border'">
             <component :is="isMet(c.id) ? CircleCheck : Circle" class="mt-0.5 size-5 shrink-0" :class="isMet(c.id) ? 'text-success' : 'text-muted'" aria-hidden="true" />
-            <span>{{ c.label }}</span>
-            <span class="sr-only">{{ isMet(c.id) ? '(logrado)' : '(pendiente)' }}</span>
+            <div class="min-w-0">
+              <span>{{ c.label }}</span>
+              <span class="sr-only">{{ isMet(c.id) ? '(logrado)' : '(pendiente)' }}</span>
+              <p v-if="whyNot(c.id)" class="mt-1 flex gap-1.5 break-words text-sm leading-snug text-info"><SearchCheck class="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{{ whyNot(c.id) }}</span></p>
+            </div>
           </li>
         </ul>
       </section>
@@ -148,13 +184,14 @@ const KIND: Partial<Record<Lesson['kind'], string>> = { practice: 'Práctica', d
         </ul>
       </section>
 
-      <section v-if="lesson.hints.length && !progress.baseDone">
+      <section v-if="lesson.hints.length && !progress.baseDone" aria-live="polite">
+        <p v-if="autoHint" class="mb-2 text-sm font-semibold text-stage">Vas cerca. Te dejo una pista por si te sirve:</p>
         <ol class="mb-2 space-y-2">
           <li v-for="(h, i) in lesson.hints.slice(0, hintsShown)" :key="i" class="rounded-xl bg-surface-2 p-3">
             <span class="mb-1 block text-xs text-muted">Pista {{ i + 1 }}</span>{{ h.text }}
           </li>
         </ol>
-        <BaseButton v-if="hintsShown < lesson.hints.length" size="sm" variant="ghost" :icon="Lightbulb" @click="hintsShown++">
+        <BaseButton v-if="hintsShown < lesson.hints.length" size="sm" variant="ghost" :icon="Lightbulb" @click="showHint">
           Ver pista {{ hintsShown + 1 }} de {{ lesson.hints.length }}
         </BaseButton>
       </section>

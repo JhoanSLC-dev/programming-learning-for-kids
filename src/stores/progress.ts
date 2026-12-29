@@ -108,6 +108,15 @@ export const useProgressStore = defineStore('progress', () => {
     return award(events)
   }
 
+  /** Cuenta intentos y pistas mientras la lección no está lograda. */
+  function log(lesson: Lesson, what: { run?: boolean; error?: boolean; hint?: boolean }): void {
+    if (view(lesson).baseDone) return
+    const a = ((state.value.activity ??= {})[lesson.id] ??= { runs: 0, errors: 0, hints: 0 })
+    if (what.run) a.runs++
+    if (what.error) a.errors++
+    if (what.hint) a.hints++
+  }
+
   function award(events: RunEvents): RunEvents {
     if (events.stars > 0) usePreferencesStore().addStars(events.stars)
     return events
@@ -117,5 +126,5 @@ export const useProgressStore = defineStore('progress', () => {
     state.value = structuredClone(next)
   }
 
-  return { state, hydrate, view, predict, skipPredict, tutorSkipPredict, finishInvestigate, applyRun, replace }
+  return { state, hydrate, view, predict, skipPredict, tutorSkipPredict, finishInvestigate, applyRun, log, replace }
 })
