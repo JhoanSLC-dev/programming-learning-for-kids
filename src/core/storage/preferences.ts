@@ -1,0 +1,52 @@
+import { z } from 'zod'
+import { DEFAULT_THEME_ID } from '@/app/themes'
+
+export const PreferencesSchema = z.object({
+  themeId: z.string().min(1),
+  colorMode: z.enum(['dark', 'light']),
+  ownedThemes: z.array(z.string()).min(1),
+  /** Estrellas: se ganan al completar objetivos base y retos; se gastan en la tienda. */
+  stars: z.number().int().min(0),
+  editorFontSize: z.number().int().min(12).max(24),
+  reduceMotion: z.boolean(),
+  confetti: z.boolean(),
+  workMode: z.enum(['asistido', 'libre']),
+  /** Ritmo de Ejecutar. `.default` mantiene válidas las preferencias guardadas antes de la Fase 2. */
+  runSpeed: z.enum(['lento', 'normal', 'rapido', 'instantaneo']).default('normal'),
+  /** Modo tutor: abre todas las lecciones para repasar o saltar según la edad. */
+  tutorMode: z.boolean().default(false),
+  /** Dentro del Modo tutor: saltar el paso 1 (Adivina) e ir directo a Pruébalo. */
+  tutorSkipPredict: z.boolean().default(false),
+})
+export type Preferences = z.infer<typeof PreferencesSchema>
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  themeId: DEFAULT_THEME_ID,
+  colorMode: 'light',
+  ownedThemes: [DEFAULT_THEME_ID],
+  stars: 0,
+  editorFontSize: 16,
+  reduceMotion: false,
+  confetti: true,
+  workMode: 'asistido',
+  runSpeed: 'normal',
+  tutorMode: false,
+  tutorSkipPredict: false,
+}
+
+export const defaultPreferences = (): Preferences => structuredClone(DEFAULT_PREFERENCES)
+
+/** Clave de la Fase 0 (localStorage). Se migra una vez a IndexedDB y se borra. */
+export const LEGACY_PREFS_KEY = 'taller:preferences:v1'
+
+export function takeLegacyPreferences(storage: Storage): Preferences | null {
+  try {
+    const raw = storage.getItem(LEGACY_PREFS_KEY)
+    if (raw === null) return null
+    storage.removeItem(LEGACY_PREFS_KEY)
+    const parsed = PreferencesSchema.safeParse(JSON.parse(raw))
+    return parsed.success ? parsed.data : null
+  } catch {
+    return null
+  }
+}

@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Variables por defecto (tema turquesa claro cálido) para evitar parpadeo antes de applyTheme(). */
+:root {
+  --c-bg: #faf6f0;
+  --c-surface: #ffffff;
+  --c-surface-2: #f4eee5;
+  --c-border: #e2d8ca;
+  --c-text: #2b2520;
+  --c-muted: #62584e;
+  --c-accent: #0f766e;
+  --c-accent-fg: #ffffff;
+  --c-success: #15803d;
+  --c-warning: #a16207;
+  --c-danger: #b91c1c;
+  --c-info: #1d4ed8;
+  --c-action: #6d28d9;
+  --c-variable: #9a4a06;
+  --c-string: #166534;
+  --c-number: #1d4ed8;
+  --c-rescue: #be123c;
+  /* Colores por etapa (themes.ts → STAGE_COLORS). */
+  --c-stage-pseint: #6d28d9; --c-stage-pseint-soft: #efe9fd; --c-stage-pseint-on: #ffffff;
+  --c-stage-html: #b93a0a; --c-stage-html-soft: #fdebdc; --c-stage-html-on: #ffffff;
+  --c-stage-css: #0369a1; --c-stage-css-soft: #e0f1fb; --c-stage-css-on: #ffffff;
+  --c-stage-js: #92400e; --c-stage-js-soft: #fcefc9; --c-stage-js-on: #ffffff;
+  --c-stage-node: #047857; --c-stage-node-soft: #dcf5ea; --c-stage-node-on: #ffffff;
+  --c-stage-db: #0e7490; --c-stage-db-soft: #d9f3f7; --c-stage-db-on: #ffffff;
+  --c-stage-fullstack: #be185d; --c-stage-fullstack-soft: #fce4ef; --c-stage-fullstack-on: #ffffff;
+  /* Etapa activa: cada vista la fija con .stage-<clave>; por defecto, el acento del tema. */
+  --stage: var(--c-accent);
+  --stage-soft: var(--c-surface-2);
+  --stage-on: var(--c-accent-fg);
+  color-scheme: light;
+}
+
+/* .stage-<clave>: pinta con el color de esa etapa todo lo que use bg-stage, text-stage, border-stage… */
+.stage-pseint { --stage: var(--c-stage-pseint); --stage-soft: var(--c-stage-pseint-soft); --stage-on: var(--c-stage-pseint-on); }
+.stage-html { --stage: var(--c-stage-html); --stage-soft: var(--c-stage-html-soft); --stage-on: var(--c-stage-html-on); }
+.stage-css { --stage: var(--c-stage-css); --stage-soft: var(--c-stage-css-soft); --stage-on: var(--c-stage-css-on); }
+.stage-js { --stage: var(--c-stage-js); --stage-soft: var(--c-stage-js-soft); --stage-on: var(--c-stage-js-on); }
+.stage-node { --stage: var(--c-stage-node); --stage-soft: var(--c-stage-node-soft); --stage-on: var(--c-stage-node-on); }
+.stage-db { --stage: var(--c-stage-db); --stage-soft: var(--c-stage-db-soft); --stage-on: var(--c-stage-db-on); }
+.stage-fullstack { --stage: var(--c-stage-fullstack); --stage-soft: var(--c-stage-fullstack-soft); --stage-on: var(--c-stage-fullstack-on); }
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-border: var(--c-border);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+  --color-danger: var(--c-danger);
+  --color-info: var(--c-info);
+  --color-action: var(--c-action);
+  --color-variable: var(--c-variable);
+  --color-string: var(--c-string);
+  --color-number: var(--c-number);
+  --color-rescue: var(--c-rescue);
+  --color-stage: var(--stage);
+  --color-stage-soft: var(--stage-soft);
+  --color-stage-on: var(--stage-on);
+  --font-sans: 'Nunito Variable', 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --radius-panel: 1rem;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    /* Cuaderno de taller: puntos muy tenues, nunca un fondo plano. */
+    background-image: radial-gradient(color-mix(in srgb, var(--c-border) 75%, transparent) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+  /* Sin ligaduras: `!=`, `<=`, `<-` deben verse tal cual se escriben. */
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'calt' 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Relieve táctil: botones y piezas que "se hunden" 2px al presionarlos.
+ * --press: color del borde inferior (por defecto, una versión oscura del fondo del botón).
+ */
+.tc-press {
+  box-shadow: 0 3px 0 0 var(--press, color-mix(in srgb, var(--c-border) 100%, black 12%));
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+.tc-press:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--press, color-mix(in srgb, var(--c-border) 100%, black 12%));
+}
+/*
+ * Pantallas táctiles: todo control mide al menos 44 px (dedos de 8–13 años).
+ * Los enlaces en línea no cambian (min-height no aplica a elementos inline).
+ * .tc-tap-free: excepción para piezas que ya son grandes o van dentro de otro control.
+ */
+@media (pointer: coarse) {
+  :where(button, select, summary, [role='tab'], [role='radio'], a[href], input:not([type='checkbox'], [type='radio'], [type='hidden'])):not(.tc-tap-free) {
+    min-height: 44px;
+  }
+  :where(button, [role='tab'], [role='radio']):not(.tc-tap-free) {
+    min-width: 44px;
+  }
+  :where(input[type='checkbox'], input[type='radio']) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+/* Tarjeta de taller: borde suave y sombra dura muy leve. */
+.tc-card {
+  box-shadow: 0 2px 0 0 color-mix(in srgb, var(--c-border) 90%, black 6%);
+}
+
+/* Movimiento reducido: sistema operativo o preferencia del alumno. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tc-press:not(:disabled):active {
+    transform: none;
+  }
+}
+/* Cambio de escenario (Adivina → Pruébalo): fundido suave; sin movimiento con movimiento reducido. */
+.tc-fade-enter-active,
+.tc-fade-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.tc-fade-enter-from,
+.tc-fade-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Cajas de memoria: aparecen y "saltan" al cambiar de valor. */
+@keyframes tc-pop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.tc-pop {
+  animation: tc-pop 0.45s ease-out;
+}
+
+html[data-reduce-motion='true'] .tc-press:not(:disabled):active {
+  transform: none;
+}
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

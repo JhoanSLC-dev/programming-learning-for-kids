@@ -1,0 +1,50 @@
+import { z } from 'zod'
+import { PrimmStepSchema, ScaffoldingLevelSchema } from './schema'
+
+/** Estado del alumno (persistido en IndexedDB e incluido en el respaldo JSON). */
+export const LessonProgressSchema = z.object({
+  baseDone: z.boolean(),
+  /** Criterios logrados alguna vez: una vez marcados no se pierden (sin castigo). */
+  criteriaMet: z.array(z.string()),
+  challengesDone: z.array(z.string()),
+  primm: z.object({ step: PrimmStepSchema, predictionId: z.string().nullable() }),
+  completedAt: z.iso.datetime().nullable(),
+})
+export type LessonProgress = z.infer<typeof LessonProgressSchema>
+
+export const StudentProgressSchema = z.object({
+  lessons: z.record(z.string(), LessonProgressSchema),
+})
+export type StudentProgress = z.infer<typeof StudentProgressSchema>
+
+export const WorkspaceStateSchema = z.object({
+  /** Borradores por lección y por nivel de andamiaje: cambiar de nivel nunca borra código. */
+  drafts: z.record(
+    z.string(),
+    z.object({ level: ScaffoldingLevelSchema, codes: z.partialRecord(ScaffoldingLevelSchema, z.string()) }),
+  ),
+  lastLessonId: z.string().nullable(),
+})
+export type WorkspaceState = z.infer<typeof WorkspaceStateSchema>
+
+export const SpiralTemplateSchema = z.enum(['catalogo', 'tienda', 'refugio', 'misiones'])
+export const SpiralProjectStateSchema = z.object({
+  template: SpiralTemplateSchema,
+  name: z.string().min(1).max(60),
+  /** Archivos del proyecto (index.html, styles.css, app.js…). Se llenan desde la Fase 3. */
+  files: z.record(z.string(), z.string()),
+  /** localStorage virtual del proyecto (Etapa 4), aislado de los datos de la plataforma. */
+  storage: z.record(z.string(), z.string()).default({}),
+  updatedAt: z.iso.datetime().nullable(),
+})
+export type SpiralProjectState = z.infer<typeof SpiralProjectStateSchema>
+
+export const emptyProgress = (): StudentProgress => ({ lessons: {} })
+export const emptyWorkspace = (): WorkspaceState => ({ drafts: {}, lastLessonId: null })
+export const defaultProject = (): SpiralProjectState => ({
+  template: 'catalogo',
+  name: 'Mi Catálogo de Favoritos',
+  files: {},
+  storage: {},
+  updatedAt: null,
+})
